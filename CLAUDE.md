@@ -154,7 +154,7 @@ Two normalizations are part of vendoring itself, not local modifications: files 
 
 Tool payloads are highlighted by `tool-code-block.tsx`, not the vendored `ai-elements/code-block.tsx`: it uses `PrismLight` with only the json and python grammars, and one highlighter whose token colours are the `--code-*` variables in `index.css`.
 
-Render model markdown with `Markdown` from `markdown.tsx`. It loads `markdown-renderer.tsx` (Streamdown, KaTeX and the remark/rehype stack, about half the app's JavaScript) as a separate chunk, through `lib/markdown-loader.ts`, so a static import of the renderer or of the vendored `Response` puts all of that back in the entry bundle. Pass `mode="streaming"` only for text that is still arriving.
+Render model markdown with `Markdown` from `markdown.tsx`. It loads `markdown-renderer.tsx` (Streamdown, KaTeX and the remark/rehype stack, about half the app's JavaScript) as a separate chunk, through `lib/markdown-loader.ts`, so a static import of the renderer or of the vendored `Response` puts all of that back in the entry bundle. Pass `mode="static"` only for text the stream marked done (`part.state === 'done'`) and that is not still arriving: static mode renders a stored reply in one pass, but skips the repair streaming mode applies to markdown cut off mid-token, so a stopped reply would show its raw `**`. `Markdown` reads `mode` once, when it mounts.
 
 ### Colour, focus and motion
 
