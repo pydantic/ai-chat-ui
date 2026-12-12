@@ -1,4 +1,4 @@
-import type { Locator, Page, Request } from '@playwright/test'
+import { expect, type Locator, type Page, type Request } from '@playwright/test'
 
 export function chat(page: Page): Locator {
   return page.getByRole('log')
@@ -29,6 +29,10 @@ export async function sendMessage(page: Page, model: string, message: string) {
     .filter({ hasNotText: /^Effort:/ })
     .click()
   await page.getByRole('option', { name: model, exact: true }).click()
+  // The select hands focus back to its trigger only once its exit animation
+  // ends. Typing before then could put Enter on the trigger, which reopens the
+  // list instead of sending: under load that left a run never started.
+  await expect(page.getByRole('listbox')).toBeHidden()
   const input = page.getByPlaceholder('What would you like to know?')
   await input.fill(message)
   await input.press('Enter')

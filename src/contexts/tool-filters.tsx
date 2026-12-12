@@ -23,25 +23,31 @@ interface ToolFiltersProviderProps {
 export function ToolFiltersProvider({ children, defaults = [] }: ToolFiltersProviderProps) {
   const [filters, setFilters] = useState<string[]>(() => loadFilters(defaults))
 
-  const persist = useCallback((next: string[]) => {
-    setFilters(next)
-    saveFilters(next)
+  // Functional updates: a hide's Undo runs from a toast after the card that
+  // raised it has unmounted, and a list captured back then would wind back any
+  // filter changed in between.
+  const update = useCallback((change: (prev: string[]) => string[]) => {
+    setFilters((prev) => {
+      const next = change(prev)
+      if (next === prev) return prev
+      saveFilters(next)
+      return next
+    })
   }, [])
 
   const addFilter = useCallback(
     (filter: string) => {
       const trimmed = filter.trim()
-      if (trimmed === '' || filters.includes(trimmed)) return
-      persist([...filters, trimmed])
+      update((prev) => (trimmed === '' || prev.includes(trimmed) ? prev : [...prev, trimmed]))
     },
-    [filters, persist],
+    [update],
   )
 
   const removeFilter = useCallback(
     (filter: string) => {
-      persist(filters.filter((entry) => entry !== filter))
+      update((prev) => (prev.includes(filter) ? prev.filter((entry) => entry !== filter) : prev))
     },
-    [filters, persist],
+    [update],
   )
 
   const isFiltered = useCallback((toolName: string) => isToolFiltered(toolName, filters), [filters])

@@ -31,16 +31,31 @@ function readNumber(source: Record<string, unknown>, ...keys: string[]): number 
 /**
  * Read token usage a backend attached to an assistant message.
  *
- * The contract is `UIMessage.metadata.usage`; pydantic-ai's Vercel adapter
- * merges `ModelResponse.metadata` into the `message-metadata` chunk, so a
- * backend only has to write the key. Both camelCase and snake_case are accepted
- * because Python backends emit either.
+ * Two shapes are read. `UIMessage.metadata.usage` is one a backend writes
+ * itself: pydantic-ai's Vercel adapter merges `ModelResponse.metadata` into the
+ * `message-metadata` chunk, so a backend only has to write the key.
+ * `metadata.pydantic_ai.run_usage` is what that adapter sends on its own with
+ * `include_usage`: an entry per run that wrote the message, added up here. A
+ * run resumed after an approval writes to the same message, and the client
+ * merges its metadata in, so it adds an entry beside the first run's.
+ *
+ * When a message carries both, `usage` wins, so it isn't counted twice. Both
+ * camelCase and snake_case are accepted because Python backends emit either.
  */
 export function parseUsage(metadata: unknown): TokenUsage | null {
   if (!isRecord(metadata)) return null
-  const source = metadata.usage
-  if (!isRecord(source)) return null
+  const own = isRecord(metadata.usage) ? readUsage(metadata.usage) : null
+  if (own) return own
 
+  const runUsage = isRecord(metadata.pydantic_ai) ? metadata.pydantic_ai.run_usage : undefined
+  if (!isRecord(runUsage)) return null
+  const runs = Object.values(runUsage)
+    .map((entry) => (isRecord(entry) ? readUsage(entry) : null))
+    .filter((usage) => usage !== null)
+  return runs.length > 0 ? runs.reduce(addUsage) : null
+}
+
+function readUsage(source: Record<string, unknown>): TokenUsage | null {
   const inputTokens = readNumber(source, 'inputTokens', 'input_tokens')
   const outputTokens = readNumber(source, 'outputTokens', 'output_tokens')
   const totalTokens = readNumber(source, 'totalTokens', 'total_tokens') || inputTokens + outputTokens

@@ -32,4 +32,30 @@ test.describe('composer', () => {
     await page.getByPlaceholder('What would you like to know?').fill('Hello')
     await expect(send).toBeEnabled()
   })
+
+  test('names the message box and the model picker', async ({ page }) => {
+    await page.goto('/')
+
+    // The placeholder vanishes with the first keystroke, and a combobox does not
+    // take its name from the value it shows: both need a name of their own.
+    await expect(page.getByRole('textbox', { name: 'Message' })).toBeVisible()
+    await expect(page.getByRole('combobox', { name: 'Model' })).toBeVisible()
+  })
+
+  test('still shows a run is live under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await sendMessage(page, 'slow', 'Take your time')
+    await expect(page.getByRole('status')).toContainText('Thinking')
+
+    // The reduced path trades movement for a fade. Cutting every animation to
+    // nothing also froze the one sign that the agent was still working.
+    const running = await page
+      .getByRole('status')
+      .evaluate(
+        (status) =>
+          status.getAnimations({ subtree: true }).filter((animation) => animation.playState === 'running').length,
+      )
+    expect(running).toBeGreaterThan(0)
+  })
 })

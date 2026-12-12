@@ -1,8 +1,9 @@
-import { Conversation, ConversationContent, ConversationScrollButton } from '@/components/ai-elements/conversation'
+import { Conversation, ConversationContent } from '@/components/ai-elements/conversation'
 import { Source, Sources, SourcesContent, SourcesTrigger } from '@/components/ai-elements/sources'
 import { AssistantTurn } from '@/components/assistant-turn'
 import { ChatComposer } from '@/components/chat-composer'
 import { ChatError } from '@/components/chat-error'
+import { ScrollToBottomButton } from '@/components/scroll-to-bottom-button'
 import { ConfigErrorBanner } from '@/components/config-error-banner'
 import { ConversationLoadError } from '@/components/conversation-load-error'
 import { EditMessageDialog } from '@/components/edit-message-dialog'
@@ -22,7 +23,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type
 import { toast } from 'sonner'
 
 import { useQuery } from '@tanstack/react-query'
-import { useThrottle } from '@uidotdev/usehooks'
+import { useMediaQuery, useThrottle } from '@uidotdev/usehooks'
 import { nanoid } from 'nanoid'
 import { useConversationIdFromUrl } from './hooks/useConversationIdFromUrl'
 import { Part } from './Part'
@@ -41,11 +42,22 @@ import {
   saveConversation,
 } from '@/lib/chat-db'
 import { stripBasePath, withBasePath } from '@/lib/base-path'
+import { markdownRendererReady, prefetchMarkdownRendererWhenIdle } from '@/lib/markdown-loader'
 
 // TODO: if just a single model, don't show model selector, just a label.
 
+// Longest a stored conversation waits on the markdown renderer before showing
+// its replies as plain text. The chunk normally lands well inside this; past
+// it, readable text beats an empty transcript.
+const MARKDOWN_HOLD_MS = 1500
+
 const ChatInner = () => {
   const { isFiltered, filters } = useToolFilters()
+  // Following a streaming reply down the page is the one motion here that is
+  // not a CSS animation, so the reduced-motion rule in index.css cannot reach
+  // it: under that preference the transcript jumps to the newest line instead
+  // of gliding there.
+  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const [filtersDialogOpen, setFiltersDialogOpen] = useState(false)
   const [input, setInput] = useState('')
   const [model, setModel] = useState('')
@@ -164,6 +176,11 @@ const ChatInner = () => {
     })
   }, [configQuery.data, model])
 
+  // The welcome screen renders no markdown, so the renderer is fetched once the
+  // page goes idle, ahead of the first reply. Opening a stored conversation
+  // starts the fetch straight away, in the load effect below.
+  useEffect(() => prefetchMarkdownRendererWhenIdle(), [])
+
   useEffect(() => {
     // A read that is still in flight when the next navigation starts must not
     // install its result: IndexedDB reads can finish out of order, so a large
@@ -260,8 +277,13 @@ const ChatInner = () => {
     setLoadedConversationId(conversationId === '/' ? '/' : null)
 
     if (conversationId !== '/') {
-      getMessages(conversationId)
-        .then((storedMessages) => {
+      // The markdown renderer is fetched alongside the history, and the
+      // transcript is held until both land: shown first, every stored reply
+      // would flash as raw markdown, change height when it typeset, and set
+      // the stick-to-bottom spring off on load. Held at most
+      // `MARKDOWN_HOLD_MS`; a slow or failed chunk shows plain text instead.
+      Promise.all([getMessages(conversationId), markdownRendererReady(MARKDOWN_HOLD_MS)])
+        .then(([storedMessages]) => {
           if (superseded) return
           session.messages = storedMessages ?? []
           // Read back rather than keeping the array just assigned: the setter
@@ -673,7 +695,12 @@ const ChatInner = () => {
 
   return (
     <>
-      <Conversation className="h-full" aria-label="Conversation">
+      <Conversation
+        className="h-full"
+        aria-label="Conversation"
+        initial={reduceMotion ? 'instant' : 'smooth'}
+        resize={reduceMotion ? 'instant' : 'smooth'}
+      >
         <ConversationContent className="mx-auto flex w-full max-w-3xl flex-col px-4 pt-2 pb-6">
           {messages.map((message, messageIndex) => {
             if (message.role !== 'assistant') {
@@ -691,10 +718,17 @@ const ChatInner = () => {
               <AssistantTurn key={message.id} isStreaming={status === 'streaming' && isLast}>
                 {sourceParts.length > 0 && (
                   <Sources className="mb-0">
-                    <SourcesTrigger count={sourceParts.length} />
+                    <SourcesTrigger count={sourceParts.length} className="pointer-coarse:min-h-11" />
                     {sourceParts.map((part, i) => (
                       <SourcesContent key={`${message.id}-source-${i}`}>
-                        <Source href={part.url} title={part.url} />
+                        {/* The vendored link replaces its classes with any it is
+                            given, so its own layout is repeated here with the
+                            touch height. */}
+                        <Source
+                          href={part.url}
+                          title={part.url}
+                          className="flex items-center gap-2 pointer-coarse:min-h-11"
+                        />
                       </SourcesContent>
                     ))}
                   </Sources>
@@ -723,7 +757,7 @@ const ChatInner = () => {
             </div>
           )}
         </ConversationContent>
-        <ConversationScrollButton className="bg-background shadow-md" />
+        <ScrollToBottomButton className="bg-background shadow-md" />
       </Conversation>
 
       {/* The fade keeps text from colliding with the composer as it scrolls

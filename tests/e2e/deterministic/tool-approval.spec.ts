@@ -14,7 +14,7 @@ test.describe('tool approval', () => {
     await expect(card.getByText('This tool requires your approval to run')).toBeVisible()
     // The prompt names the tool it is asking about and says nothing has run.
     await expect(card.getByText('has not run yet')).toBeVisible()
-    await expect(card.getByRole('heading', { name: 'Arguments' })).toBeVisible()
+    await expect(card.getByRole('group', { name: 'Arguments' })).toBeVisible()
     await expect(card.getByRole('button', { name: 'Approve' })).toBeVisible()
     await expect(card.getByRole('button', { name: 'Deny' })).toBeVisible()
 
@@ -53,7 +53,7 @@ test.describe('tool approval', () => {
 
     await card.getByRole('button', { name: 'Approve' }).click()
 
-    await expect(card.getByRole('heading', { name: 'Error' })).toBeVisible()
+    await expect(card.getByRole('group', { name: 'Error' })).toBeVisible()
     await expect(card.getByText("Table 'archive' is locked").first()).toBeVisible()
     // The failure does not erase who let the call through.
     await expect(card.getByText('Approved by you.')).toBeVisible()

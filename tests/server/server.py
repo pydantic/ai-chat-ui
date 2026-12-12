@@ -3,22 +3,26 @@
 from __future__ import annotations
 
 import asyncio
+import importlib.util
 import json
+import uuid
 from collections.abc import AsyncIterator
+from pathlib import Path
 from typing import Literal
 
 from starlette.applications import Starlette
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
-from starlette.routing import Route
+from starlette.routing import Mount, Route
 
 from pydantic_ai import Agent, ModelRetry
-from pydantic_ai.messages import ModelMessage, RetryPromptPart, ToolReturnPart
+from pydantic_ai.messages import ModelMessage, ModelResponse, RetryPromptPart, ToolReturnPart
 from pydantic_ai.models.function import AgentInfo, DeltaThinkingPart, DeltaToolCall, FunctionModel
 from pydantic_ai.tools import DeferredToolRequests
 from pydantic_ai.ui.vercel_ai import VercelAIAdapter
 from pydantic_ai.ui.vercel_ai._event_stream import VercelAIEventStream
-from pydantic_ai.ui.vercel_ai.response_types import SourceUrlChunk
+from pydantic_ai.ui.vercel_ai.response_types import MessageMetadataChunk, SourceUrlChunk
+from pydantic_ai.usage import RunUsage
 
 agent = Agent(output_type=[str, DeferredToolRequests])
 
@@ -100,6 +104,16 @@ async def stream_slow(
     for chunk in ["Taking ", "my ", "time ", "here."]:
         yield chunk
         await asyncio.sleep(0.6)
+
+
+async def stream_cut_markdown(
+    messages: list[ModelMessage], info: AgentInfo
+) -> AsyncIterator[str]:
+    """Stops mid-way through a bold span and stays there, so a spec can stop the run
+    at that point and see how the cut-off reply renders once it is reopened."""
+    yield "The answer is **cut off"
+    await asyncio.sleep(30)
+    yield " here** after all."
 
 
 async def stream_reasoning(
@@ -257,6 +271,10 @@ async def stream_interleaved(
         yield "Checked the weather. Now the sums:"
         yield {0: DeltaToolCall(name="calculate", json_args=json.dumps({"expression": "6 * 7"}))}
     else:
+        # The same gap as the round above, for the same reason: without it the
+        # answer's first words can land in the same render as the second round's
+        # call, so that block is never live and has no duration to report.
+        await asyncio.sleep(0.6)
         for chunk in ["Both", " rounds", " are", " done."]:
             yield chunk
             await asyncio.sleep(0.6)
@@ -324,6 +342,20 @@ def _tool_return_outcome(messages: list[ModelMessage], tool_name: str) -> str:
             if isinstance(p, ToolReturnPart) and p.tool_name == tool_name:
                 return p.outcome
     return ""
+
+
+async def stream_lookup_then_approval(
+    messages: list[ModelMessage], info: AgentInfo
+) -> AsyncIterator[str | dict[int, DeltaToolCall]]:
+    """A tool call, then one that needs approval, in the same reply: the assistant
+    message an approval re-sends is then several model responses, not one."""
+    if _has_tool_return_for(messages, "send_email"):
+        yield "The email has been sent successfully."
+        return
+    if _has_tool_return_for(messages, "get_weather"):
+        yield {0: DeltaToolCall(name="send_email", json_args=json.dumps({"to": "alice@example.com", "body": "Sunny"}))}
+        return
+    yield {0: DeltaToolCall(name="get_weather", json_args=json.dumps({"city": "Lisbon"}))}
 
 
 async def stream_approval(
@@ -435,8 +467,13 @@ models: dict[str, object] = {
     # Same reply as `text`; the difference is on the wire, where its usage
     # metadata carries a total and no breakdown.
     "total-only-usage": FunctionModel(stream_function=stream_text),
+    # Same replies as `text` and `approval`, with usage reported the way
+    # pydantic-ai's own adapter does with `include_usage` (see `_run_usage`).
+    "run-usage": FunctionModel(stream_function=stream_text),
+    "run-usage-approval": FunctionModel(stream_function=stream_approval),
     "markdown": FunctionModel(stream_function=stream_markdown),
     "slow": FunctionModel(stream_function=stream_slow),
+    "cut-markdown": FunctionModel(stream_function=stream_cut_markdown),
     "failure": FunctionModel(stream_function=stream_failure),
     "reasoning": FunctionModel(stream_function=stream_reasoning),
     "tool": FunctionModel(stream_function=stream_tool),
@@ -446,6 +483,7 @@ models: dict[str, object] = {
     "repeated-tool": FunctionModel(stream_function=stream_repeated_tool),
     "error": FunctionModel(stream_function=stream_error),
     "approval": FunctionModel(stream_function=stream_approval),
+    "lookup-then-approval": FunctionModel(stream_function=stream_lookup_then_approval),
     "approval-slow": FunctionModel(stream_function=stream_approval_slow),
     "approval-error": FunctionModel(stream_function=stream_approval_error),
     "repeated-approval": FunctionModel(stream_function=stream_repeated_approval),
@@ -508,6 +546,11 @@ class UsageEventStream(VercelAIEventStream):
     #: per-reply chip read "0 in, 0 out" on a reply that cost real tokens.
     total_only = False
 
+    #: Report usage as pydantic-ai's `VercelAIAdapter(include_usage=True)` does
+    #: rather than as `metadata.usage`: see `_run_usage`. The client's metadata
+    #: merge keeps each run's entry, so nothing is carried over by hand.
+    run_usage = False
+
     #: Emit a `source-url` chunk once the first tool call's input has landed,
     #: which is where a provider that cites its sources puts them: between the
     #: calls they came from, not after the last one.
@@ -534,6 +577,13 @@ class UsageEventStream(VercelAIEventStream):
         return carried if isinstance(carried, dict) else {}
 
     async def handle_run_result(self, event):  # type: ignore[override]
+        if self.run_usage:
+            async for chunk in super().handle_run_result(event):
+                if isinstance(chunk, MessageMetadataChunk):
+                    chunk.message_metadata.setdefault("pydantic_ai", {})["run_usage"] = _run_usage(event.result)
+                yield chunk
+            return
+
         usage = event.result.usage
         response = event.result.response
         run = (
@@ -556,6 +606,30 @@ class UsageEventStream(VercelAIEventStream):
             yield chunk
 
 
+def _run_usage(result) -> dict[str, dict[str, int]]:
+    """`pydantic_ai.run_usage` as pydantic-ai's `include_usage` sends it.
+
+    Not in the pydantic-ai this server runs yet, so it is written here the same
+    way: one snake_case entry for the run, keyed by a UUID derived from its id,
+    with the token counts of the run's own model calls and zero counts left out.
+    """
+    responses = [message for message in result.new_messages() if isinstance(message, ModelResponse)]
+    usage = RunUsage()
+    for response in responses:
+        usage.incr(response.usage)
+    counts = {
+        "input_tokens": usage.input_tokens,
+        "output_tokens": usage.output_tokens,
+        "total_tokens": usage.total_tokens,
+        "cache_read_tokens": usage.cache_read_tokens,
+        "cache_write_tokens": usage.cache_write_tokens,
+        "output_reasoning_tokens": usage.output_reasoning_tokens,
+        "requests": len(responses),
+    }
+    key = str(uuid.uuid5(uuid.NAMESPACE_OID, result.run_id))
+    return {key: {name: count for name, count in counts.items() if count}}
+
+
 class UsageAdapter(VercelAIAdapter):
     def build_event_stream(self):  # type: ignore[override]
         stream = UsageEventStream(
@@ -570,6 +644,7 @@ class UsageAdapter(VercelAIAdapter):
         model_id = extra.get("model") or ""
         stream.total_only = model_id.split("::")[-1] == "total-only-usage"
         stream.emit_source = model_id.split("::")[-1] == "sourced-tools"
+        stream.run_usage = model_id.split("::")[-1] in ("run-usage", "run-usage-approval")
         return stream
 
 
@@ -599,8 +674,35 @@ async def options_chat(request: Request) -> Response:
     })
 
 
+# `Agent.to_web()` as the reference backend serves it: pydantic-ai's own chat route
+# and adapter, with nothing in the stream changed, and the backend's `ReportUsage`
+# capability on the agent. Everything above goes through `UsageAdapter`, which is
+# why the usage specs passed while a `to_web()` backend reported nothing;
+# `tests/headless/to-web-usage.test.ts` runs against this one.
+def _load_report_usage():
+    """The reference backend's own capability (`agent/chatbot/usage.py`), loaded by
+    path: the backend is a separate package, and importing `chatbot` would pull in
+    its search index."""
+    path = Path(__file__).resolve().parents[2] / "agent" / "chatbot" / "usage.py"
+    spec = importlib.util.spec_from_file_location("chatbot_usage", path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.ReportUsage
+
+
+web_agent = Agent(output_type=[str, DeferredToolRequests], capabilities=[_load_report_usage()()])
+web_agent.tool_plain(get_weather)
+web_agent.tool_plain(requires_approval=True)(send_email)
+web_app = web_agent.to_web(
+    models={name: models[name] for name in ("tool", "approval", "lookup-then-approval")},
+    allowed_hosts=["127.0.0.1", "localhost"],
+)
+
+
 app = Starlette(routes=[
     Route("/api/chat", options_chat, methods=["OPTIONS"]),
     Route("/api/chat", chat, methods=["POST"]),
     Route("/api/configure", configure, methods=["GET"]),
+    Mount("/web", app=web_app),
 ])

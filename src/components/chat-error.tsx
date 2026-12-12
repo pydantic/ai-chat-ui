@@ -50,11 +50,11 @@ export function ChatError({
           </p>
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" onClick={onRetry}>
+            <Button variant="outline" size="sm" onClick={onRetry} className="pointer-coarse:h-11">
               <RefreshCcwIcon className="size-3.5" />
               Retry
             </Button>
-            <Button variant="ghost" size="sm" onClick={onContinue}>
+            <Button variant="ghost" size="sm" onClick={onContinue} className="pointer-coarse:h-11">
               <ArrowRightIcon className="size-3.5" />
               Continue
             </Button>
@@ -64,16 +64,20 @@ export function ChatError({
 
       {hasMore && (
         <Collapsible open={detailsOpen} onOpenChange={setDetailsOpen}>
-          <CollapsibleTrigger className="text-muted-foreground hover:text-foreground hover:bg-destructive/5 group flex w-full items-center gap-1.5 border-t px-4 py-2 text-xs transition-colors">
+          <CollapsibleTrigger className="text-muted-foreground hover:text-foreground hover:bg-destructive/5 group flex w-full items-center gap-1.5 border-t px-4 py-2 text-xs transition-colors focus-visible:-outline-offset-2 pointer-coarse:min-h-11">
             <ChevronRightIcon className="size-3.5 transition-transform group-data-[state=open]:rotate-90" />
             Details
           </CollapsibleTrigger>
           <CollapsibleContent>
             <div className="group/details relative border-t">
-              <div className="absolute top-1.5 right-2 z-10 opacity-0 transition-opacity group-hover/details:opacity-100 focus-within:opacity-100">
+              <div className="absolute top-1.5 right-2 z-10 opacity-0 transition-opacity group-hover/details:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100">
                 <CopyButton text={trimmed} label="Copy error" />
               </div>
-              <pre className="text-muted-foreground max-h-64 overflow-auto px-4 py-3 pr-11 font-mono text-xs break-words whitespace-pre-wrap">
+              {/* Focusable because it scrolls past 16rem. */}
+              <pre
+                tabIndex={0}
+                className="text-muted-foreground max-h-64 overflow-auto px-4 py-3 pr-11 font-mono text-xs break-words whitespace-pre-wrap focus-visible:-outline-offset-2 pointer-coarse:pr-14"
+              >
                 {trimmed}
               </pre>
             </div>

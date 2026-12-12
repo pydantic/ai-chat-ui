@@ -72,7 +72,7 @@ export function TurnActivity({ calls, hasReasoning, isStreaming, children }: Tur
   if (needsApproval) {
     label = 'Waiting for your approval'
     Icon = ShieldAlertIcon
-    tone = 'text-amber-600 dark:text-amber-500'
+    tone = 'text-warning'
   } else if (isStreaming) {
     label = running ? `Running ${running}` : hasReasoning ? 'Thinking' : 'Working'
     Icon = LoaderIcon
@@ -108,7 +108,7 @@ export function TurnActivity({ calls, hasReasoning, isStreaming, children }: Tur
           // (WCAG 2.5.3) and a screen reader unable to hear what the turn did.
           aria-label={`${open ? 'Hide' : 'Show'} activity: ${label}`}
           className={cn(
-            'text-muted-foreground hover:text-foreground group flex max-w-full items-center gap-1.5 text-sm transition-colors',
+            'text-muted-foreground hover:text-foreground group flex max-w-full items-center gap-1.5 text-sm transition-colors pointer-coarse:min-h-11',
             tone,
           )}
         >
@@ -122,10 +122,13 @@ export function TurnActivity({ calls, hasReasoning, isStreaming, children }: Tur
           closes, which throws away which cards the reader had opened and
           restarts the reasoning trace's clock; `display` fades out on a discrete
           transition so the fold still animates and stays out of the a11y tree
-          while closed. */}
+          while closed. It clips its overflow, so 4px of padding (cancelled by
+          the negative margin) leaves room for the focus outline of whatever
+          sits at its edge: a thinking-only turn's reasoning line, or a line of
+          hidden tools. */}
       <CollapsibleContent
         forceMount
-        className="transition-discrete overflow-hidden transition-[opacity,display] duration-150 ease-out data-[state=closed]:hidden data-[state=closed]:opacity-0 starting:opacity-0"
+        className="transition-discrete -m-1 overflow-hidden p-1 transition-[opacity,display] duration-150 ease-out data-[state=closed]:hidden data-[state=closed]:opacity-0 starting:opacity-0"
       >
         {/* One rail down the left, so a run of steps reads as a sequence rather
             than as unrelated cards that happen to be stacked. Bare, the same

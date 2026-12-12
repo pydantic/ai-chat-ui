@@ -68,10 +68,12 @@ export function AppHeader() {
   }, [])
 
   return (
-    <header className="bg-background/80 sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b px-3 backdrop-blur-md">
+    // Solid: nothing scrolls beneath the bar (the conversation is its own
+    // scroller below it), so a translucent blur only cost compositing.
+    <header className="bg-background sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b px-3">
       <Tooltip>
         <TooltipTrigger asChild>
-          <SidebarTrigger className="text-muted-foreground hover:text-foreground -ml-1" />
+          <SidebarTrigger className="text-muted-foreground hover:text-foreground -ml-1 pointer-coarse:size-11" />
         </TooltipTrigger>
         <TooltipContent>Toggle sidebar &middot; {shortcutLabel('toggle-sidebar')}</TooltipContent>
       </Tooltip>
@@ -93,7 +95,7 @@ export function AppHeader() {
             onClick={() => {
               setShortcutsOpen(true)
             }}
-            className="text-muted-foreground hover:text-foreground hidden sm:inline-flex"
+            className="text-muted-foreground hover:text-foreground hidden sm:inline-flex pointer-coarse:size-11"
           >
             <KeyboardIcon className="size-4" />
           </Button>
@@ -108,7 +110,7 @@ export function AppHeader() {
             size="icon"
             aria-label="New chat"
             onClick={startNewConversation}
-            className="text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground pointer-coarse:size-11"
           >
             <SquarePenIcon className="size-4" />
           </Button>
@@ -116,7 +118,7 @@ export function AppHeader() {
         <TooltipContent>New chat &middot; {shortcutLabel('new-chat')}</TooltipContent>
       </Tooltip>
 
-      <ModeToggle className="text-muted-foreground hover:text-foreground" />
+      <ModeToggle className="text-muted-foreground hover:text-foreground pointer-coarse:size-11" />
 
       <KeyboardShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
     </header>

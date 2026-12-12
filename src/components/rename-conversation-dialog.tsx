@@ -56,7 +56,7 @@ export function RenameConversationDialog({
             }}
             aria-label="Conversation name"
             placeholder="Conversation name"
-            className="my-4"
+            className="my-4 pointer-coarse:h-11"
             autoFocus
           />
 
@@ -64,13 +64,14 @@ export function RenameConversationDialog({
             <Button
               type="button"
               variant="outline"
+              className="pointer-coarse:h-11"
               onClick={() => {
                 onOpenChange(false)
               }}
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={draft.trim() === ''}>
+            <Button type="submit" disabled={draft.trim() === ''} className="pointer-coarse:h-11">
               Save
             </Button>
           </DialogFooter>

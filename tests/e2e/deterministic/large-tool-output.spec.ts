@@ -15,7 +15,7 @@ test.describe('large tool output', () => {
     // exceeds ToolOutputCode's 20k threshold, so it renders inside a plain
     // <pre> instead of being Prism-highlighted. The marker proves the large
     // payload rendered without hanging.
-    await card.getByRole('button', { name: /large_output/ }).click()
+    await card.getByRole('button', { name: /^large_output/ }).click()
 
     await expect(card.getByText('large_result_marker').first()).toBeVisible()
   })

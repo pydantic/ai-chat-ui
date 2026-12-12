@@ -46,6 +46,8 @@ export function Part({
   onNavigateToFork,
 }: PartProps) {
   const [editText, setEditText] = useState('')
+  // The part a run is still writing into: the last part of the last message.
+  const isArriving = status === 'streaming' && index === message.parts.length - 1 && lastMessage
 
   // Intentionally deps on [isEditing] only — we want to initialize editText
   // from draft/part.text only when entering edit mode, not on subsequent changes
@@ -59,9 +61,14 @@ export function Part({
     if (message.role === 'user' && isEditing) {
       return (
         <div className="py-3">
-          <UserBubble className="w-full max-w-full sm:max-w-full">
+          {/* The bubble carries the focus ring, so the field reads as one box
+              being edited rather than a bare textarea inside a bubble. */}
+          <UserBubble className="has-focus-visible:ring-ring w-full max-w-full has-focus-visible:ring-2 sm:max-w-full">
             <textarea
-              className="min-h-[60px] w-full resize-none bg-transparent text-sm outline-none"
+              aria-label="Edit message"
+              // 16px on touch: iOS Safari zooms the page into any field set
+              // smaller than that as soon as it takes focus.
+              className="min-h-[60px] w-full resize-none bg-transparent text-sm outline-none pointer-coarse:text-base"
               value={editText}
               onChange={(e) => {
                 setEditText(e.target.value)
@@ -110,9 +117,11 @@ export function Part({
           {/* `-mr-[7px]` undoes the icon buttons' own padding — a `size-7`
               button around a `size-3.5` icon insets the glyph 7px — so the last
               icon lines up with the bubble's right edge instead of floating
-              inside it. */}
+              inside it. On a touch screen the buttons are `size-11`, which
+              insets it 15px; 11px of that is undone, which leaves the focus
+              ring clear of the transcript's clipping edge. */}
           {index === message.parts.length - 1 && (
-            <div className="mt-1 -mr-[7px] flex items-center justify-end gap-0.5">
+            <div className="mt-1 -mr-[7px] flex items-center justify-end gap-0.5 pointer-coarse:-mr-[11px]">
               {status !== 'submitted' && status !== 'streaming' && (
                 <>
                   <MessageAction
@@ -144,12 +153,20 @@ export function Part({
     return (
       <div>
         {/* `h-auto` overrides the vendored Response's `size-full`, which stretched
-            inside this flex column and pushed the actions row out of the turn. */}
-        <Markdown className="h-auto text-[0.9375rem] leading-7">{part.text}</Markdown>
+            inside this flex column and pushed the actions row out of the turn.
+            Static mode only for text the stream finished: a stopped run leaves
+            the part short of `done`, cut off mid-token, and only streaming mode
+            repairs that. See `markdown-renderer.tsx`. */}
+        <Markdown
+          className="h-auto text-[0.9375rem] leading-7"
+          mode={isArriving || part.state !== 'done' ? 'streaming' : 'static'}
+        >
+          {part.text}
+        </Markdown>
         {/* `-ml-[7px]`: same correction as the user row, mirrored — the copy
             glyph sits on the same left edge as the prose above it. */}
         {index === message.parts.length - 1 && (
-          <div className="mt-1 -ml-[7px] flex items-center gap-0.5">
+          <div className="mt-1 -ml-[7px] flex items-center gap-0.5 pointer-coarse:-ml-[11px]">
             <CopyButton text={part.text} label="Copy response" />
             <MessageAction
               label="Regenerate response"
@@ -165,12 +182,7 @@ export function Part({
       </div>
     )
   } else if (part.type === 'reasoning') {
-    return (
-      <ReasoningBlock
-        text={part.text}
-        isStreaming={status === 'streaming' && index === message.parts.length - 1 && lastMessage}
-      />
-    )
+    return <ReasoningBlock text={part.text} isStreaming={isArriving} isComplete={part.state === 'done'} />
   } else if (part.type === 'dynamic-tool' || 'toolCallId' in part) {
     return <ToolPart part={part} onApprovalResponse={onApprovalResponse} />
   }

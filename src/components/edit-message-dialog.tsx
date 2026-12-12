@@ -43,6 +43,7 @@ export function EditMessageDialog({ open, onOpenChange, onModify, onFork }: Edit
         <DialogFooter>
           <Button
             variant="ghost"
+            className="pointer-coarse:h-11"
             onClick={() => {
               onOpenChange(false)
             }}

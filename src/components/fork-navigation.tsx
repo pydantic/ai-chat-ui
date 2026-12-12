@@ -2,6 +2,11 @@ import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 
 import { useForkSiblings } from '@/hooks/useForkSiblings'
 
+// Sized like the copy and edit actions beside them. At 18px, with 2px between
+// it and the copy button, "Previous fork" was below the 24px target minimum.
+const ARROW =
+  'text-muted-foreground hover:text-foreground hover:bg-accent focus-visible:ring-ring flex size-7 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-30 pointer-coarse:size-11'
+
 /**
  * Step between the forks made at one point in a conversation. Renders nothing
  * unless this message actually has siblings.
@@ -23,7 +28,7 @@ export function ForkNavigation({
     <div className="flex items-center gap-0.5">
       <button
         type="button"
-        className="p-0.5 rounded text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30"
+        className={ARROW}
         disabled={currentIndex === 0}
         onClick={() => {
           onNavigate(siblings[currentIndex - 1].id)
@@ -37,7 +42,7 @@ export function ForkNavigation({
       </span>
       <button
         type="button"
-        className="p-0.5 rounded text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30"
+        className={ARROW}
         disabled={currentIndex === total - 1}
         onClick={() => {
           onNavigate(siblings[currentIndex + 1].id)

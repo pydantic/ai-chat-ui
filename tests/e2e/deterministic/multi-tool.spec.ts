@@ -25,10 +25,10 @@ test.describe('multi-tool', () => {
     // Tool cards open in `output-available` only when the user clicks the
     // header. CodeBlock-rendered output may split text across multiple token
     // spans, so we anchor the visibility check with `.first()`.
-    await weatherCard.getByRole('button', { name: /get_weather/ }).click()
+    await weatherCard.getByRole('button', { name: /^get_weather/ }).click()
     await expect(weatherCard.getByText('Weather in San Francisco: Sunny, 72°F').first()).toBeVisible()
 
-    await calculateCard.getByRole('button', { name: /calculate/ }).click()
+    await calculateCard.getByRole('button', { name: /^calculate/ }).click()
     await expect(calculateCard.getByText('Result: 42').first()).toBeVisible()
 
     await expect(page.getByText('All tools completed successfully.')).toBeVisible()

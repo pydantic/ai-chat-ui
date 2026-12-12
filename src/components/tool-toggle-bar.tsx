@@ -7,6 +7,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { ToolChip } from '@/components/tool-chip'
+import { useTapToOpenMenu } from '@/hooks/useTapToOpenMenu'
 import { getToolIcon } from '@/lib/tool-icons'
 import type { BuiltinTool } from '@/types'
 
@@ -28,6 +29,10 @@ interface ToolToggleBarProps {
  * through a dropdown, and toggling costs one click instead of three.
  */
 export function ToolToggleBar({ tools, enabled, onToggle }: ToolToggleBarProps) {
+  // The overflow trigger sits in the composer's sideways-scrolling strip: a
+  // swipe that starts on it has to scroll the strip, not open the menu.
+  const overflowMenu = useTapToOpenMenu()
+
   if (tools.length === 0) return null
 
   // Declaration order, deliberately not enabled-first: re-sorting on toggle
@@ -51,10 +56,13 @@ export function ToolToggleBar({ tools, enabled, onToggle }: ToolToggleBarProps) 
       ))}
 
       {overflow.length > 0 && (
-        <DropdownMenu>
+        <DropdownMenu {...overflowMenu.menuProps}>
+          {/* Named with the count it shows, so "+2" on screen is "2 more tools"
+              to a screen reader and to voice control, not an unrelated label. */}
           <DropdownMenuTrigger
-            aria-label="More tools"
-            className="text-muted-foreground hover:bg-accent hover:text-foreground data-[state=open]:bg-accent flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 text-sm transition-colors"
+            {...overflowMenu.triggerProps}
+            aria-label={`${overflow.length} more tool${overflow.length === 1 ? '' : 's'}`}
+            className="text-muted-foreground hover:bg-accent hover:text-foreground data-[state=open]:bg-accent flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 text-sm transition-colors pointer-coarse:h-11 pointer-coarse:px-3"
           >
             +{overflow.length}
             {overflowEnabled > 0 && <span className="bg-primary size-1.5 rounded-full" />}
@@ -68,6 +76,7 @@ export function ToolToggleBar({ tools, enabled, onToggle }: ToolToggleBarProps) 
             {overflow.map((tool) => (
               <DropdownMenuCheckboxItem
                 key={tool.id}
+                className="pointer-coarse:min-h-11"
                 checked={enabled.includes(tool.id)}
                 onSelect={(event) => {
                   // Keep the menu open so several tools can be flipped at once.

@@ -17,7 +17,8 @@ export function EffortBars({ level, className }: { level: number; className?: st
           key={index}
           style={{ transitionDelay: `${index * 40}ms` }}
           className={cn(
-            'w-[3px] rounded-full transition-all duration-200',
+            // Reduced motion: the lit colour still changes, the bars stop growing.
+            'w-[3px] rounded-full transition-all duration-200 motion-reduce:transition-colors',
             HEIGHTS[Math.min(index, HEIGHTS.length - 1)],
             index <= level ? 'bg-primary' : 'bg-muted-foreground/30',
           )}

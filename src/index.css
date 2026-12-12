@@ -25,6 +25,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -86,6 +87,9 @@
 }
 
 :root {
+  /* Native scrollbars, form controls and the spellcheck underline follow the
+     theme too. */
+  color-scheme: light;
   --radius: 0.65rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);
@@ -93,18 +97,26 @@
   --card-foreground: oklch(0.141 0.005 285.823);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.707 0.109 164.4);
-  --primary-foreground: oklch(0.969 0.015 12.422);
+  /* The brand green, deep enough to carry text both ways: white on it and it on
+     white are 5.2:1, and it holds 4.6:1 on the accent tint. The lighter mint
+     this replaced read at 2.3:1 under button labels and tooltips. */
+  --primary: oklch(0.52 0.12 164.4);
+  --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.967 0.001 286.375);
   --secondary-foreground: oklch(0.21 0.006 285.885);
   --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
+  /* Secondary text sits on white, the sidebar, muted chips and the accent tint;
+     this is the lightest grey that clears 4.5:1 on all of them. */
+  --muted-foreground: oklch(0.52 0.016 285.938);
   --accent: oklch(0.958 0.024 164.4);
   --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: oklch(0.54 0.22 27.325);
+  /* Pending approval: the one state where the agent waits on the reader. */
+  --warning: oklch(0.53 0.16 58);
   --border: oklch(0.92 0.004 286.32);
   --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.707 0.149 164.4);
+  /* Opaque, so every focus indicator clears 3:1 on every light surface. */
+  --ring: oklch(0.52 0.12 164.4);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -113,24 +125,37 @@
   --sugar: oklch(0.991 0.005 164.4);
   --sidebar: var(--sugar);
   --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: oklch(0.707 0.149 164.4);
-  --sidebar-primary-foreground: oklch(0.969 0.015 12.422);
+  --sidebar-primary: oklch(0.52 0.12 164.4);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.958 0.024 164.4);
   --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
   --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.707 0.149 164.4);
+  --sidebar-ring: oklch(0.52 0.12 164.4);
   --pydantic-brand: oklch(0.69 0.3 328);
+  /* Syntax colours for tool payloads: One Light's hues, each darkened just
+     enough to clear 4.5:1 on the code panel. */
+  --code-text: oklch(0.35 0.014 276.7);
+  --code-comment: oklch(0.545 0.012 276.9);
+  --code-number: oklch(0.556 0.125 64.1);
+  --code-keyword: oklch(0.524 0.211 328.8);
+  --code-property: oklch(0.57 0.204 29.9);
+  --code-string: oklch(0.536 0.116 143.4);
+  --code-function: oklch(0.556 0.218 262.8);
+  --code-url: oklch(0.54 0.118 237);
 }
 
 .dark {
+  color-scheme: dark;
   --background: oklch(0.141 0.005 285.823);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.21 0.006 285.885);
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.21 0.006 285.885);
   --popover-foreground: oklch(0.985 0 0);
+  /* The mint reads well on dark surfaces (8:1 as text), but not under white:
+     labels on it take the page's ink instead. */
   --primary: oklch(0.707 0.109 164.4);
-  --primary-foreground: oklch(0.969 0.015 12.422);
+  --primary-foreground: oklch(0.141 0.005 285.823);
   --secondary: oklch(0.274 0.006 286.033);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.274 0.006 286.033);
@@ -138,6 +163,7 @@
   --accent: oklch(0.262 0.027 164.4);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
+  --warning: oklch(0.769 0.188 70.08);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.707 0.149 164.4);
@@ -152,17 +178,47 @@
   --sidebar: var(--sugar);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.707 0.149 164.4);
-  --sidebar-primary-foreground: oklch(0.969 0.015 12.422);
+  --sidebar-primary-foreground: oklch(0.141 0.005 285.823);
   --sidebar-accent: oklch(0.262 0.027 164.4);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.707 0.149 164.4);
   --pydantic-brand: oklch(0.69 0.3 328);
+  /* One Dark's hues; only comments needed lifting to clear 4.5:1. */
+  --code-text: oklch(0.761 0.021 264.4);
+  --code-comment: oklch(0.64 0.024 264.4);
+  --code-number: oklch(0.727 0.095 63.5);
+  --code-keyword: oklch(0.694 0.163 318);
+  --code-property: oklch(0.67 0.145 16.7);
+  --code-string: oklch(0.768 0.11 133.1);
+  --code-function: oklch(0.732 0.121 245.2);
+  --code-url: oklch(0.722 0.091 206.9);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
+  }
+
+  /* One focus treatment for every control that brings none of its own: the
+     triggers, chips and toggles that relied on the browser ring were drawing it
+     in the faded ring colour, under 1.6:1. Controls that draw focus as a ring
+     (the shadcn primitives) keep their ring; it is made opaque below. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* Focus scrolls a control just into view, box and no more, so one that lands
+     against the edge of the transcript had the ring drawn round it cut off by
+     that edge. The margin brings the ring into view with it. */
+  :where(a[href], button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-block: 0.5rem;
+  }
+
+  input,
+  textarea {
+    caret-color: var(--primary);
   }
 
   body {
@@ -176,25 +232,177 @@
     background: color-mix(in oklch, var(--primary) 28%, transparent);
   }
 
-  /* Respect users who ask the OS to tone motion down: keep the UI functional
-     but drop the entrance/loop animations. */
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
-  }
-
   /* Tailwind v4's preflight dropped the UA pointer cursor on `button`, and the
      vendored shadcn/Radix controls never re-added it, so most clickable
      controls showed an arrow. Restore it for enabled buttons and role=button. */
   button:not(:disabled),
   [role='button']:not([aria-disabled='true']) {
     cursor: pointer;
+  }
+}
+
+/* Ring-drawn focus indicators take the full ring colour. The vendored
+   primitives draw focus as `ring-ring/50`, and at half strength the ring read
+   1.6:1 on white. A 2px gap in the page colour separates the ring from the
+   control, or on a primary button the ring would just read as a wider button.
+   Unlayered, so it outranks the utilities that set the fade without editing
+   the vendored files. */
+/* The composer's own text box is excluded: its focus shows on the composer box
+   around it, and a gap here would only paint a halo over the divider below. */
+:focus-visible:not([data-slot='textarea']) {
+  --tw-ring-color: var(--ring);
+  --tw-ring-offset-width: 2px;
+  --tw-ring-offset-color: var(--background);
+  --tw-ring-offset-shadow: 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+}
+
+/* Reduced motion keeps every state change and drops the travel: entrances
+   still fade, live indicators still breathe, but nothing rises, zooms, slides,
+   bounces or spins. The rule this replaces cut every animation to 0.01ms, which
+   also froze the only on-screen signs that a run was still working. Unlayered,
+   so it outranks the animation utilities it rewrites. */
+@media (prefers-reduced-motion: reduce) {
+  /* Popovers, menus, dialogs and tooltips fade in place. */
+  * {
+    --tw-enter-scale: 1;
+    --tw-enter-translate-x: 0;
+    --tw-enter-translate-y: 0;
+    --tw-enter-rotate: 0;
+    --tw-exit-scale: 1;
+    --tw-exit-translate-x: 0;
+    --tw-exit-translate-y: 0;
+    --tw-exit-rotate: 0;
+  }
+
+  .animate-message-in {
+    animation-name: fade-in;
+  }
+
+  .animate-thinking-dot {
+    animation-name: thinking-dot-fade;
+  }
+
+  /* A turning loader becomes a slow fade: still visibly live, no rotation. */
+  .animate-spin {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  /* The sidebar opens and closes in place rather than sliding 256px and
+     reflowing the column beside it. */
+  [data-slot='sidebar-gap'],
+  [data-slot='sidebar-container'],
+  [data-slot='sidebar-group-label'],
+  [data-slot='sidebar-menu-button'] {
+    transition-property: none;
+  }
+
+  /* The phone drawer only slides, so with its travel gone it would sit still
+     for 300ms and then vanish. It fades instead. The sidebar renders it with
+     its own data-slot, so it is matched by that too. */
+  [data-slot='sheet-content'],
+  [data-sidebar='sidebar'][data-mobile='true'] {
+    --tw-enter-opacity: 0;
+    --tw-exit-opacity: 0;
+  }
+}
+
+@keyframes thinking-dot-fade {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+  }
+
+  30% {
+    opacity: 1;
+  }
+}
+
+/* Menu and listbox rows show focus as a background tint, 1.1:1 against the
+   popover. Keyboard focus also gets the outline, inset to stay inside the row;
+   pointer hover still only tints. */
+:is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option']):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* Sonner turns the outline off on a toast and on its action, and marks focus
+   with a black shadow at 20–40% that vanishes on a dark toast: tabbing to Undo
+   showed nothing at all. Both get the ring everything else has, from selectors
+   that outweigh sonner's own. */
+[data-sonner-toaster] [data-sonner-toast]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* Under a finger every control is at least 44px square. The app's own controls
+   say so where they are drawn (`pointer-coarse:size-11`, `pointer-coarse:h-11`);
+   these are the ones drawn by code that takes no class from this app. */
+@media (pointer: coarse) {
+  /* Streamdown's copy and download buttons: 22px around a 14px glyph. The code
+     block header drops its vertical padding so it grows to the buttons rather
+     than past them. */
+  :is([data-streamdown='code-block-header'], [data-streamdown='table-wrapper'], [data-streamdown='mermaid-block'])
+    button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  [data-streamdown='code-block-header'] {
+    padding-block: 0;
+    padding-inline-end: 0.25rem;
+  }
+
+  /* The dialog close cross: 16px, drawn by the vendored dialog. Grown about the
+     same centre, so the glyph stays where it was. */
+  [data-slot='dialog-content'] > [data-slot='dialog-close'] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    top: 0.125rem;
+    right: 0.125rem;
+  }
+
+  /* A toast's action (Undo): sonner draws it 24px tall from a stylesheet of its
+     own, so this needs at least that selector's weight to apply. */
+  [data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button] {
+    height: 2.75rem;
+    padding-inline: 0.875rem;
+  }
+}
+
+/* Fades whichever end of a horizontal scroller has more past it, so a strip
+   that hides its scrollbar still says it scrolls. `useScrollEdges` sets the
+   data attributes. */
+@utility edge-fade-x {
+  --fade-start: 0px;
+  --fade-end: 0px;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent
+  );
+
+  &[data-overflow-start] {
+    --fade-start: 1.5rem;
+  }
+
+  &[data-overflow-end] {
+    --fade-end: 1.5rem;
   }
 }
 
@@ -264,13 +472,11 @@ math[display='block'] {
   font-size: 1.1em;
 }
 
-/* for streamdown markdown content, background color should work for both light and dark content */
+/* Streamdown's inline `code` chip. Translucent so it shows on every surface it
+   lands on, the user bubble's grey included, and derived from the muted text
+   colour so it follows the theme. */
 .code-bg .bg-muted {
-  background: #b0b8c442;
-}
-
-.rounded {
-  border-radius: 4px;
+  background: color-mix(in oklch, var(--muted-foreground) 20%, transparent);
 }
 
 html,

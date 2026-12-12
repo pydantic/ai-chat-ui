@@ -35,6 +35,46 @@ describe('parseUsage', () => {
     expect(parseUsage({ usage: {} })).toBeNull()
     expect(parseUsage({ usage: { inputTokens: 0, outputTokens: 0 } })).toBeNull()
   })
+
+  it("adds up pydantic-ai's entries, one per run that wrote the message", () => {
+    // What pydantic-ai's Vercel AI adapter sends with `include_usage`. A run
+    // resumed after an approval writes to the same message, so it holds two.
+    const usage = parseUsage({
+      pydantic_ai: {
+        timestamp: '2026-12-12T08:00:00Z',
+        run_usage: {
+          'first-run': { input_tokens: 25, output_tokens: 5, total_tokens: 30, cache_read_tokens: 3, requests: 2 },
+          'second-run': { input_tokens: 30, output_tokens: 4, total_tokens: 34, requests: 1 },
+        },
+      },
+    })
+
+    expect(usage).toEqual({
+      inputTokens: 55,
+      outputTokens: 9,
+      totalTokens: 64,
+      cacheReadTokens: 3,
+      cacheWriteTokens: 0,
+      requests: 3,
+      toolCalls: 0,
+    })
+  })
+
+  it("prefers usage the backend writes itself, so a message carrying both isn't counted twice", () => {
+    const usage = parseUsage({
+      usage: { inputTokens: 55, outputTokens: 9, totalTokens: 64, requests: 3, toolCalls: 1 },
+      pydantic_ai: { run_usage: { run: { input_tokens: 55, output_tokens: 9, total_tokens: 64, requests: 3 } } },
+    })
+
+    expect(usage).toMatchObject({ totalTokens: 64, requests: 3, toolCalls: 1 })
+  })
+
+  it("treats pydantic-ai's metadata without token counts as absent", () => {
+    expect(parseUsage({ pydantic_ai: { timestamp: '2026-12-12T08:00:00Z' } })).toBeNull()
+    expect(parseUsage({ pydantic_ai: { run_usage: {} } })).toBeNull()
+    expect(parseUsage({ pydantic_ai: { run_usage: 'not entries' } })).toBeNull()
+    expect(parseUsage({ pydantic_ai: { run_usage: { run: 'not counts', other: { requests: 1 } } } })).toBeNull()
+  })
 })
 
 describe('conversationUsage', () => {
@@ -151,6 +191,32 @@ describe('usage reported over the wire', () => {
     const both = parseUsage(chat.lastMessage?.metadata)
     expect(both?.totalTokens).toBeGreaterThan(firstLeg!.totalTokens)
     expect(both?.requests).toBe(2)
+  })
+
+  it("keeps both runs of an approval when usage comes as pydantic-ai's per-run entries", async () => {
+    const port = getServerPort()
+    const model = await resolveModelId(port, 'run-usage-approval')
+    const chat = new TestChat(port)
+
+    await chat.sendMessage({ text: 'email alice' }, { body: { model } })
+
+    const pending = chat.lastMessage?.parts.find(isToolUIPart)
+    if (pending?.state !== 'approval-requested') throw new Error(`expected an approval, got ${pending?.state}`)
+    // No `usage` of the backend's own: only pydantic-ai's entry for the run.
+    expect(chat.lastMessage?.metadata).not.toHaveProperty('usage')
+    const firstLeg = parseUsage(chat.lastMessage?.metadata)
+    expect(firstLeg?.requests).toBe(1)
+
+    await chat.addToolApprovalResponse({ id: pending.approval.id, approved: true })
+    await chat.sendMessage(undefined, { body: { model } })
+
+    // The second run's entry has its own key, so the client's metadata merge
+    // keeps the first run's beside it rather than overwriting it.
+    const runUsage = (chat.lastMessage?.metadata as { pydantic_ai: { run_usage: object } }).pydantic_ai.run_usage
+    expect(Object.keys(runUsage)).toHaveLength(2)
+    const both = parseUsage(chat.lastMessage?.metadata)
+    expect(both?.requests).toBe(2)
+    expect(both?.totalTokens).toBeGreaterThan(firstLeg!.totalTokens)
   })
 })
 

@@ -98,6 +98,7 @@ The shell is composed as sidebar → `AppHeader` → conversation → `ChatCompo
 
 - **agent/chatbot/server.py**: FastAPI app with Vercel AI adapter, model/tool configuration
 - **agent/chatbot/agent.py**: Pydantic AI agent with documentation search tools
+- **agent/chatbot/usage.py**: `ReportUsage` capability that reports each reply's token usage to the UI
 - **agent/chatbot/db.py**: LanceDB vector store for documentation
 - **agent/chatbot/data.py**: Documentation loading and processing
 
@@ -124,7 +125,14 @@ The UI shows per-reply and per-conversation token counts, read from `UIMessage.m
 { "usage": { "inputTokens": 120, "outputTokens": 30, "totalTokens": 150, "requests": 1, "toolCalls": 0 } }
 ```
 
-`snake_case` keys are accepted too. A backend puts them there by writing `ModelResponse.metadata` before the adapter emits its `message-metadata` chunk — see `UsageEventStream` in `tests/server/server.py` for a working ~20-line implementation. The figures are per-message, not per-run: when the trailing message a run receives is already an assistant message (an approval continuation), the client keeps that message and deep-merges the new metadata into it, so a backend must add its run's usage to what that message already carries rather than assign it. `Agent.to_web()` does not report usage today (it hardcodes `VercelAIAdapter` with no seam), so agents served that way fall back to a locally-derived estimate, which the UI labels with `~`.
+`snake_case` keys are accepted too. pydantic-ai sends none of this by itself: its Vercel AI adapter's message metadata is `{ "pydantic_ai": { "timestamp": ... } }` and nothing else, so a backend has to write `usage` into the final `ModelResponse.metadata`, which the adapter forwards in its `message-metadata` chunk. Two ways:
+
+- With `Agent.to_web()`, put the `ReportUsage` capability (`agent/chatbot/usage.py`) on the agent, as the reference backend does. Its `after_run` hook writes `result.usage`, the whole run with its tool loop, and needs nothing from `to_web()`. `tests/headless/to-web-usage.test.ts` checks it through a real `to_web()` app, which the test server mounts at `/web`.
+- With a custom adapter, write it in the event stream's `handle_run_result`, as `UsageEventStream` in `tests/server/server.py` does.
+
+The figures are per-message, not per-run: when the trailing message a run receives is already an assistant message (an approval continuation), the client keeps that message and deep-merges the new metadata into it, so a backend must add its run's usage to what that message already carries rather than assign it. Both implementations do. pydantic-ai restores a message's metadata onto the first `ModelResponse` built from it, so when the reply ran a tool loop before the approval, the carried usage is not on the response the run continues from. An agent that reports nothing falls back to a locally-derived estimate, which the UI labels with `~`.
+
+The UI also reads the shape a pydantic-ai Vercel AI adapter with `include_usage=True` sends by itself, which no release has yet: one snake_case entry per run under `pydantic_ai.run_usage`, each keyed by an id derived from its run, so the client's merge keeps every run's entry and `parseUsage` adds them up. When a message carries both shapes, `usage` wins, so a backend that also runs `ReportUsage` isn't counted twice. The test server's `run-usage` and `run-usage-approval` fixtures emulate it on the released pydantic-ai.
 
 **Builtin Tools:**
 
@@ -151,6 +159,20 @@ File names are kebab-case (`tool-approval-prompt.tsx`); exported component names
 `src/components/ui/` (shadcn) and `src/components/ai-elements/` (Vercel AI Elements) are vendored from upstream registries. Treat them as read-only: never modify in place. To customize behavior, wrap the primitive in a new file under `src/components/`. To upgrade, re-run `npx shadcn@latest add <name>` (or `@ai-elements/<name>`) and review the diff.
 
 Two normalizations are part of vendoring itself, not local modifications: files are formatted with the repo's Prettier config, and Radix imports use the granular `@radix-ui/react-<name>` package instead of the `radix-ui` umbrella the current shadcn generator emits — the umbrella pins its own copies of internal primitives (react-dismissable-layer, react-focus-scope, react-primitive), which made the single-file offline artifact ship two of each. Apply both when re-vendoring; a diff that consists only of these is not a modification.
+
+Tool payloads are highlighted by `tool-code-block.tsx`, not the vendored `ai-elements/code-block.tsx`: it uses `PrismLight` with only the json and python grammars, and one highlighter whose token colours are the `--code-*` variables in `index.css`.
+
+Render model markdown with `Markdown` from `markdown.tsx`. It loads `markdown-renderer.tsx` (Streamdown, KaTeX and the remark/rehype stack, about half the app's JavaScript) as a separate chunk, through `lib/markdown-loader.ts`, so a static import of the renderer or of the vendored `Response` puts all of that back in the entry bundle. Pass `mode="static"` only for text the stream marked done (`part.state === 'done'`) and that is not still arriving: static mode renders a stored reply in one pass, but skips the repair streaming mode applies to markdown cut off mid-token, so a stopped reply would show its raw `**`. `Markdown` reads `mode` once, when it mounts.
+
+### Colour, focus and motion
+
+Every text and icon colour pair clears WCAG AA in both themes; `src/index.css` says why each token sits where it does.
+
+- Use the semantic tokens: `primary`, `destructive`, `warning` (pending approval), `muted-foreground`. Not raw palette colours (`amber-500`, `blue-500`), and not opacity modifiers on text or icon colours (`text-muted-foreground/70`): a fade makes contrast depend on whatever sits behind it.
+- Focus is drawn once, in `index.css`: a 2px `--ring` outline for controls without their own focus style, and an opaque ring with a 2px gap for the ring-based primitives. Do not add faded rings (`ring-ring/50`) or `outline-none` without a replacement. Inside a box that clips its overflow, inset the outline with `focus-visible:-outline-offset-2`.
+- Controls revealed on hover also need `pointer-coarse:opacity-100`: touch has no hover, and an invisible control still takes taps.
+- On a coarse pointer every control is at least 44px on each side: `pointer-coarse:size-11` on icon buttons, `pointer-coarse:h-11` or `min-h-11` on text controls, menu items and disclosure rows, and the row grows with them rather than letting hit areas overlap. A mouse keeps the compact sizes. Controls drawn by code that takes no class from this app (Streamdown's code-block buttons, sonner's toast action, the vendored dialog's close cross) are sized in `index.css`. A dropdown trigger inside something that scrolls takes `useTapToOpenMenu`: Radix opens dropdowns on touch-down, so a swipe that starts on the trigger otherwise opens the menu instead of scrolling.
+- Reduced motion is handled in `index.css`: entrances keep their fade and lose their travel, and live indicators fade instead of spinning or bouncing. New animations should follow the same split rather than switch off entirely.
 
 ## Configuration
 

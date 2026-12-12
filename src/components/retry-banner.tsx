@@ -37,7 +37,7 @@ export function RetryBanner({
       >
         <Icon className="text-destructive size-4 shrink-0" />
         <span className="min-w-0 flex-1">{children}</span>
-        <Button variant="outline" size="sm" onClick={onRetry} disabled={disabled}>
+        <Button variant="outline" size="sm" onClick={onRetry} disabled={disabled} className="pointer-coarse:h-11">
           <RefreshCcwIcon className="size-3.5" />
           {retryLabel}
         </Button>

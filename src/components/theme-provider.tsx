@@ -40,17 +40,28 @@ export function ThemeProvider({
 
   useEffect(() => {
     const root = window.document.documentElement
+    const apply = (resolved: 'light' | 'dark') => {
+      root.classList.remove('light', 'dark')
+      root.classList.add(resolved)
+    }
 
-    root.classList.remove('light', 'dark')
-
-    if (theme === 'system') {
-      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-
-      root.classList.add(systemTheme)
+    if (theme !== 'system') {
+      apply(theme)
       return
     }
 
-    root.classList.add(theme)
+    // "System" follows the OS while the app is open, not just at load: read
+    // once, an OS that switched to dark at sunset left the app light until the
+    // next reload.
+    const query = window.matchMedia('(prefers-color-scheme: dark)')
+    const sync = () => {
+      apply(query.matches ? 'dark' : 'light')
+    }
+    sync()
+    query.addEventListener('change', sync)
+    return () => {
+      query.removeEventListener('change', sync)
+    }
   }, [theme])
 
   const value = {
