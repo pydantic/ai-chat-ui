@@ -154,6 +154,8 @@ Two normalizations are part of vendoring itself, not local modifications: files 
 
 Tool payloads are highlighted by `tool-code-block.tsx`, not the vendored `ai-elements/code-block.tsx`: it uses `PrismLight` with only the json and python grammars, and one highlighter whose token colours are the `--code-*` variables in `index.css`.
 
+Render model markdown with `Markdown` from `markdown.tsx`. It loads `markdown-renderer.tsx` (Streamdown, KaTeX and the remark/rehype stack, about half the app's JavaScript) as a separate chunk, through `lib/markdown-loader.ts`, so a static import of the renderer or of the vendored `Response` puts all of that back in the entry bundle. Pass `mode="streaming"` only for text that is still arriving.
+
 ### Colour, focus and motion
 
 Every text and icon colour pair clears WCAG AA in both themes; `src/index.css` says why each token sits where it does.

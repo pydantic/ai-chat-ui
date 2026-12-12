@@ -1,7 +1,40 @@
 import { test, expect } from '@playwright/test'
-import { sendMessage } from '../conversation'
+import { sendMessage, waitForPersisted } from '../conversation'
+
+declare global {
+  interface Window {
+    rawMarkdownSeen?: boolean
+  }
+}
 
 test.describe('markdown rendering', () => {
+  test('a reopened conversation never shows its replies as raw markdown', async ({ page }) => {
+    await page.goto('/')
+    await sendMessage(page, 'markdown', 'Show me some markdown')
+    await expect(page.getByRole('link', { name: 'link to the docs' })).toBeVisible()
+    await waitForPersisted(page)
+
+    // The renderer is loaded on demand, and a reopened conversation waits for it
+    // instead of painting its replies as source first. Watch every node the page
+    // ever attaches: the link's markdown source must not be among them, not even
+    // for the frame between the history loading and the renderer arriving.
+    await page.addInitScript(() => {
+      window.rawMarkdownSeen = false
+      const source = '[link to the docs]('
+      new MutationObserver((records) => {
+        for (const record of records) {
+          const nodes = record.type === 'characterData' ? [record.target] : [...record.addedNodes]
+          if (nodes.some((node) => node.textContent?.includes(source))) window.rawMarkdownSeen = true
+        }
+      }).observe(document, { childList: true, subtree: true, characterData: true })
+    })
+    await page.reload()
+
+    await expect(page.getByRole('link', { name: 'link to the docs' })).toBeVisible()
+    await expect(page.getByRole('math').first()).toBeVisible()
+    expect(await page.evaluate(() => window.rawMarkdownSeen)).toBe(false)
+  })
+
   test('typesets math instead of printing its source next to it', async ({ page }) => {
     await page.goto('/')
     await sendMessage(page, 'markdown', 'Show me some markdown')

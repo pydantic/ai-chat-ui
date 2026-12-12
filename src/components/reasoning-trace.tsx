@@ -43,7 +43,14 @@ export function ReasoningTrace({ text, isStreaming }: { text: string; isStreamin
 
             <div className="min-w-0 flex-1 pb-1">
               {step.title && <p className="text-foreground text-sm font-medium">{step.title}</p>}
-              {step.body && <Markdown className="text-muted-foreground mt-1 text-sm leading-6">{step.body}</Markdown>}
+              {step.body && (
+                <Markdown
+                  className="text-muted-foreground mt-1 text-sm leading-6"
+                  mode={isRunning ? 'streaming' : 'static'}
+                >
+                  {step.body}
+                </Markdown>
+              )}
             </div>
           </li>
         )

@@ -46,6 +46,8 @@ export function Part({
   onNavigateToFork,
 }: PartProps) {
   const [editText, setEditText] = useState('')
+  // The part a run is still writing into: the last part of the last message.
+  const isArriving = status === 'streaming' && index === message.parts.length - 1 && lastMessage
 
   // Intentionally deps on [isEditing] only — we want to initialize editText
   // from draft/part.text only when entering edit mode, not on subsequent changes
@@ -147,8 +149,12 @@ export function Part({
     return (
       <div>
         {/* `h-auto` overrides the vendored Response's `size-full`, which stretched
-            inside this flex column and pushed the actions row out of the turn. */}
-        <Markdown className="h-auto text-[0.9375rem] leading-7">{part.text}</Markdown>
+            inside this flex column and pushed the actions row out of the turn.
+            Only the part still arriving renders in streaming mode: see
+            `markdown-renderer.tsx` for what it costs a finished reply. */}
+        <Markdown className="h-auto text-[0.9375rem] leading-7" mode={isArriving ? 'streaming' : 'static'}>
+          {part.text}
+        </Markdown>
         {/* `-ml-[7px]`: same correction as the user row, mirrored — the copy
             glyph sits on the same left edge as the prose above it. */}
         {index === message.parts.length - 1 && (
@@ -168,12 +174,7 @@ export function Part({
       </div>
     )
   } else if (part.type === 'reasoning') {
-    return (
-      <ReasoningBlock
-        text={part.text}
-        isStreaming={status === 'streaming' && index === message.parts.length - 1 && lastMessage}
-      />
-    )
+    return <ReasoningBlock text={part.text} isStreaming={isArriving} />
   } else if (part.type === 'dynamic-tool' || 'toolCallId' in part) {
     return <ToolPart part={part} onApprovalResponse={onApprovalResponse} />
   }

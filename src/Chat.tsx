@@ -42,8 +42,14 @@ import {
   saveConversation,
 } from '@/lib/chat-db'
 import { stripBasePath, withBasePath } from '@/lib/base-path'
+import { markdownRendererReady, prefetchMarkdownRendererWhenIdle } from '@/lib/markdown-loader'
 
 // TODO: if just a single model, don't show model selector, just a label.
+
+// Longest a stored conversation waits on the markdown renderer before showing
+// its replies as plain text. The chunk normally lands well inside this; past
+// it, readable text beats an empty transcript.
+const MARKDOWN_HOLD_MS = 1500
 
 const ChatInner = () => {
   const { isFiltered, filters } = useToolFilters()
@@ -170,6 +176,11 @@ const ChatInner = () => {
     })
   }, [configQuery.data, model])
 
+  // The welcome screen renders no markdown, so the renderer is fetched once the
+  // page goes idle, ahead of the first reply. Opening a stored conversation
+  // starts the fetch straight away, in the load effect below.
+  useEffect(() => prefetchMarkdownRendererWhenIdle(), [])
+
   useEffect(() => {
     // A read that is still in flight when the next navigation starts must not
     // install its result: IndexedDB reads can finish out of order, so a large
@@ -266,8 +277,13 @@ const ChatInner = () => {
     setLoadedConversationId(conversationId === '/' ? '/' : null)
 
     if (conversationId !== '/') {
-      getMessages(conversationId)
-        .then((storedMessages) => {
+      // The markdown renderer is fetched alongside the history, and the
+      // transcript is held until both land: shown first, every stored reply
+      // would flash as raw markdown, change height when it typeset, and set
+      // the stick-to-bottom spring off on load. Held at most
+      // `MARKDOWN_HOLD_MS`; a slow or failed chunk shows plain text instead.
+      Promise.all([getMessages(conversationId), markdownRendererReady(MARKDOWN_HOLD_MS)])
+        .then(([storedMessages]) => {
           if (superseded) return
           session.messages = storedMessages ?? []
           // Read back rather than keeping the array just assigned: the setter
