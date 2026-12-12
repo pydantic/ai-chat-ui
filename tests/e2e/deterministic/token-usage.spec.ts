@@ -49,6 +49,25 @@ test.describe('token usage', () => {
       .toBeGreaterThan(afterFirst)
   })
 
+  test("shows exact counts from pydantic-ai's own usage report", async ({ page }) => {
+    await page.goto('/')
+    await sendMessage(page, 'run-usage', 'Count my tokens')
+    await expect(page.getByText('Hello from the test server')).toBeVisible()
+
+    // This fixture reports under `pydantic_ai.run_usage`, as pydantic-ai's
+    // adapter does with `include_usage`, and sets no `usage` key of its own.
+    // The counts are still the agent's, so they carry no approximation marker.
+    const summary = page.getByRole('button', { name: /tokens used/ })
+    await expect(summary).not.toContainText('~')
+    await page.getByText('Hello from the test server').hover()
+    await expect(page.getByTitle(/input, .* output/)).toBeVisible()
+
+    await summary.click()
+    await expect(page.getByText('Reported by the agent.')).toBeVisible()
+    await expect(page.getByLabel('Total tokens')).not.toHaveText('0')
+    await expect(page.getByText('Model requests')).toBeVisible()
+  })
+
   test('a reply reports its own input and output counts', async ({ page }) => {
     await page.goto('/')
     await sendMessage(page, 'text', 'Show per-reply usage')

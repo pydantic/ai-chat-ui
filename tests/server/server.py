@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import importlib.util
 import json
+import uuid
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Literal
@@ -15,12 +16,13 @@ from starlette.responses import JSONResponse, Response
 from starlette.routing import Mount, Route
 
 from pydantic_ai import Agent, ModelRetry
-from pydantic_ai.messages import ModelMessage, RetryPromptPart, ToolReturnPart
+from pydantic_ai.messages import ModelMessage, ModelResponse, RetryPromptPart, ToolReturnPart
 from pydantic_ai.models.function import AgentInfo, DeltaThinkingPart, DeltaToolCall, FunctionModel
 from pydantic_ai.tools import DeferredToolRequests
 from pydantic_ai.ui.vercel_ai import VercelAIAdapter
 from pydantic_ai.ui.vercel_ai._event_stream import VercelAIEventStream
-from pydantic_ai.ui.vercel_ai.response_types import SourceUrlChunk
+from pydantic_ai.ui.vercel_ai.response_types import MessageMetadataChunk, SourceUrlChunk
+from pydantic_ai.usage import RunUsage
 
 agent = Agent(output_type=[str, DeferredToolRequests])
 
@@ -465,6 +467,10 @@ models: dict[str, object] = {
     # Same reply as `text`; the difference is on the wire, where its usage
     # metadata carries a total and no breakdown.
     "total-only-usage": FunctionModel(stream_function=stream_text),
+    # Same replies as `text` and `approval`, with usage reported the way
+    # pydantic-ai's own adapter does with `include_usage` (see `_run_usage`).
+    "run-usage": FunctionModel(stream_function=stream_text),
+    "run-usage-approval": FunctionModel(stream_function=stream_approval),
     "markdown": FunctionModel(stream_function=stream_markdown),
     "slow": FunctionModel(stream_function=stream_slow),
     "cut-markdown": FunctionModel(stream_function=stream_cut_markdown),
@@ -540,6 +546,11 @@ class UsageEventStream(VercelAIEventStream):
     #: per-reply chip read "0 in, 0 out" on a reply that cost real tokens.
     total_only = False
 
+    #: Report usage as pydantic-ai's `VercelAIAdapter(include_usage=True)` does
+    #: rather than as `metadata.usage`: see `_run_usage`. The client's metadata
+    #: merge keeps each run's entry, so nothing is carried over by hand.
+    run_usage = False
+
     #: Emit a `source-url` chunk once the first tool call's input has landed,
     #: which is where a provider that cites its sources puts them: between the
     #: calls they came from, not after the last one.
@@ -566,6 +577,13 @@ class UsageEventStream(VercelAIEventStream):
         return carried if isinstance(carried, dict) else {}
 
     async def handle_run_result(self, event):  # type: ignore[override]
+        if self.run_usage:
+            async for chunk in super().handle_run_result(event):
+                if isinstance(chunk, MessageMetadataChunk):
+                    chunk.message_metadata.setdefault("pydantic_ai", {})["run_usage"] = _run_usage(event.result)
+                yield chunk
+            return
+
         usage = event.result.usage
         response = event.result.response
         run = (
@@ -588,6 +606,30 @@ class UsageEventStream(VercelAIEventStream):
             yield chunk
 
 
+def _run_usage(result) -> dict[str, dict[str, int]]:
+    """`pydantic_ai.run_usage` as pydantic-ai's `include_usage` sends it.
+
+    Not in the pydantic-ai this server runs yet, so it is written here the same
+    way: one snake_case entry for the run, keyed by a UUID derived from its id,
+    with the token counts of the run's own model calls and zero counts left out.
+    """
+    responses = [message for message in result.new_messages() if isinstance(message, ModelResponse)]
+    usage = RunUsage()
+    for response in responses:
+        usage.incr(response.usage)
+    counts = {
+        "input_tokens": usage.input_tokens,
+        "output_tokens": usage.output_tokens,
+        "total_tokens": usage.total_tokens,
+        "cache_read_tokens": usage.cache_read_tokens,
+        "cache_write_tokens": usage.cache_write_tokens,
+        "output_reasoning_tokens": usage.output_reasoning_tokens,
+        "requests": len(responses),
+    }
+    key = str(uuid.uuid5(uuid.NAMESPACE_OID, result.run_id))
+    return {key: {name: count for name, count in counts.items() if count}}
+
+
 class UsageAdapter(VercelAIAdapter):
     def build_event_stream(self):  # type: ignore[override]
         stream = UsageEventStream(
@@ -602,6 +644,7 @@ class UsageAdapter(VercelAIAdapter):
         model_id = extra.get("model") or ""
         stream.total_only = model_id.split("::")[-1] == "total-only-usage"
         stream.emit_source = model_id.split("::")[-1] == "sourced-tools"
+        stream.run_usage = model_id.split("::")[-1] in ("run-usage", "run-usage-approval")
         return stream
 
 

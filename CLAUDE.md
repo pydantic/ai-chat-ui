@@ -132,6 +132,8 @@ The UI shows per-reply and per-conversation token counts, read from `UIMessage.m
 
 The figures are per-message, not per-run: when the trailing message a run receives is already an assistant message (an approval continuation), the client keeps that message and deep-merges the new metadata into it, so a backend must add its run's usage to what that message already carries rather than assign it. Both implementations do. pydantic-ai restores a message's metadata onto the first `ModelResponse` built from it, so when the reply ran a tool loop before the approval, the carried usage is not on the response the run continues from. An agent that reports nothing falls back to a locally-derived estimate, which the UI labels with `~`.
 
+The UI also reads the shape a pydantic-ai Vercel AI adapter with `include_usage=True` sends by itself, which no release has yet: one snake_case entry per run under `pydantic_ai.run_usage`, each keyed by an id derived from its run, so the client's merge keeps every run's entry and `parseUsage` adds them up. When a message carries both shapes, `usage` wins, so a backend that also runs `ReportUsage` isn't counted twice. The test server's `run-usage` and `run-usage-approval` fixtures emulate it on the released pydantic-ai.
+
 **Builtin Tools:**
 
 - `web_search`, `code_execution`, `image_generation`
