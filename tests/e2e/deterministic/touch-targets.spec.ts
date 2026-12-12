@@ -44,6 +44,17 @@ test.describe('touch targets', () => {
       await expectSize(card.getByRole('button', { name: /^get_weather/ }), { min: TOUCH })
       await expectSize(card.getByRole('button', { name: 'Hide get_weather cards' }), { min: TOUCH })
 
+      // A band's copy action sits beside its label, not over the payload: in the
+      // corner at this size it covered the end of a long first line.
+      await card.getByRole('button', { name: /^get_weather/ }).tap()
+      const args = card.getByRole('group', { name: 'Arguments' })
+      const copy = args.getByRole('button', { name: 'Copy arguments' })
+      await expectSize(copy, { min: TOUCH })
+      const copyBox = await copy.boundingBox()
+      const payloadBox = await args.getByText('"San Francisco"').boundingBox()
+      if (!copyBox || !payloadBox) throw new Error('copy action or payload has no box')
+      expect(copyBox.y + copyBox.height).toBeLessThanOrEqual(payloadBox.y)
+
       // Disabled at rest, so a probe that skips disabled controls never sized it.
       await page.getByRole('textbox', { name: 'Message' }).fill('Another question')
       await expectSize(page.getByRole('button', { name: 'Send message' }), { min: TOUCH })

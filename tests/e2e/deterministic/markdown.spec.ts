@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { sendMessage, waitForPersisted } from '../conversation'
+import { chat, sendMessage, waitForPersisted } from '../conversation'
 
 declare global {
   interface Window {
@@ -33,6 +33,23 @@ test.describe('markdown rendering', () => {
     await expect(page.getByRole('link', { name: 'link to the docs' })).toBeVisible()
     await expect(page.getByRole('math').first()).toBeVisible()
     expect(await page.evaluate(() => window.rawMarkdownSeen)).toBe(false)
+  })
+
+  test('a reply stopped mid-way through a bold span still renders it when reopened', async ({ page }) => {
+    await page.goto('/')
+    await sendMessage(page, 'cut-markdown', 'Answer, then stop')
+
+    // The run pauses on `**cut off`, inside a bold span it has not closed.
+    await expect(page.getByText('cut off')).toBeVisible()
+    await page.getByRole('button', { name: 'Stop generating' }).click()
+    await waitForPersisted(page)
+    await page.reload()
+
+    // A finished reply reopens in Streamdown's static mode, which renders
+    // faster but skips the repair that closes a span cut off mid-way; this one
+    // never finished, and printed its raw `**` when it got static mode too.
+    await expect(chat(page).getByText('The answer is cut off', { exact: true })).toBeVisible()
+    await expect(chat(page).getByText('**cut off')).toBeHidden()
   })
 
   test('typesets math instead of printing its source next to it', async ({ page }) => {

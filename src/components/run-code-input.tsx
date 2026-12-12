@@ -29,7 +29,7 @@ export function RunCodeInput({ input }: RunCodeInputProps) {
         )}
       </div>
       <div className="relative">
-        <ToolCodeBlock code={code} language="python" showLineNumbers className="pr-12" />
+        <ToolCodeBlock code={code} language="python" showLineNumbers className="pr-12 pointer-coarse:pr-14" />
         <div className="absolute top-2 right-2">
           <CopyButton text={code} label="Copy code" />
         </div>

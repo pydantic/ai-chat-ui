@@ -154,9 +154,13 @@ export function Part({
       <div>
         {/* `h-auto` overrides the vendored Response's `size-full`, which stretched
             inside this flex column and pushed the actions row out of the turn.
-            Only the part still arriving renders in streaming mode: see
-            `markdown-renderer.tsx` for what it costs a finished reply. */}
-        <Markdown className="h-auto text-[0.9375rem] leading-7" mode={isArriving ? 'streaming' : 'static'}>
+            Static mode only for text the stream finished: a stopped run leaves
+            the part short of `done`, cut off mid-token, and only streaming mode
+            repairs that. See `markdown-renderer.tsx`. */}
+        <Markdown
+          className="h-auto text-[0.9375rem] leading-7"
+          mode={isArriving || part.state !== 'done' ? 'streaming' : 'static'}
+        >
           {part.text}
         </Markdown>
         {/* `-ml-[7px]`: same correction as the user row, mirrored — the copy
@@ -178,7 +182,7 @@ export function Part({
       </div>
     )
   } else if (part.type === 'reasoning') {
-    return <ReasoningBlock text={part.text} isStreaming={isArriving} />
+    return <ReasoningBlock text={part.text} isStreaming={isArriving} isComplete={part.state === 'done'} />
   } else if (part.type === 'dynamic-tool' || 'toolCallId' in part) {
     return <ToolPart part={part} onApprovalResponse={onApprovalResponse} />
   }

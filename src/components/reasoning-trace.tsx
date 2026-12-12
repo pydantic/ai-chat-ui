@@ -13,7 +13,17 @@ import { cn } from '@/lib/utils'
  * model gave one, and muted body text — so the shape of the reasoning is
  * legible before a word of it is read.
  */
-export function ReasoningTrace({ text, isStreaming }: { text: string; isStreaming: boolean }) {
+export function ReasoningTrace({
+  text,
+  isStreaming,
+  isComplete,
+}: {
+  text: string
+  isStreaming: boolean
+  // The stream marked the reasoning part `done`: only then is static mode safe,
+  // as it does not repair text cut off mid-token.
+  isComplete: boolean
+}) {
   const steps = useMemo(() => parseReasoningSteps(text), [text])
   if (steps.length === 0) return null
 
@@ -46,7 +56,7 @@ export function ReasoningTrace({ text, isStreaming }: { text: string; isStreamin
               {step.body && (
                 <Markdown
                   className="text-muted-foreground mt-1 text-sm leading-6"
-                  mode={isRunning ? 'streaming' : 'static'}
+                  mode={isRunning || !isComplete ? 'streaming' : 'static'}
                 >
                   {step.body}
                 </Markdown>

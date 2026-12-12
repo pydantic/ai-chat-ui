@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 
 import type { MarkdownProps } from '@/components/markdown-renderer'
 import { getMarkdownRenderer, loadMarkdownRenderer, subscribeToMarkdownRenderer } from '@/lib/markdown-loader'
@@ -13,8 +13,13 @@ import { cn } from '@/lib/utils'
  * way. Each instance swaps on its own; a shared Suspense boundary above the
  * transcript would blank every message whenever a new one mounted first.
  */
-export function Markdown(props: MarkdownProps) {
+export function Markdown({ mode, ...props }: MarkdownProps) {
   const Renderer = useSyncExternalStore(subscribeToMarkdownRenderer, getMarkdownRenderer)
+  // Fixed when the instance mounts. Streamdown renders a streaming and a static
+  // document as different trees, so a reply that switched mode as its stream
+  // ended would remount, code blocks and all. A reply that arrived here keeps
+  // streaming mode; the switch to static happens the next time it mounts.
+  const [initialMode] = useState(mode)
 
   useEffect(() => {
     if (Renderer !== null) return
@@ -23,7 +28,7 @@ export function Markdown(props: MarkdownProps) {
     })
   }, [Renderer])
 
-  if (Renderer !== null) return <Renderer {...props} />
+  if (Renderer !== null) return <Renderer {...props} mode={initialMode} />
 
   // No `size-full`: the renderer's root carries it, and call sites that need it
   // gone override it with `h-auto` (see `Part.tsx`).

@@ -102,6 +102,16 @@ async def stream_slow(
         await asyncio.sleep(0.6)
 
 
+async def stream_cut_markdown(
+    messages: list[ModelMessage], info: AgentInfo
+) -> AsyncIterator[str]:
+    """Stops mid-way through a bold span and stays there, so a spec can stop the run
+    at that point and see how the cut-off reply renders once it is reopened."""
+    yield "The answer is **cut off"
+    await asyncio.sleep(30)
+    yield " here** after all."
+
+
 async def stream_reasoning(
     messages: list[ModelMessage], info: AgentInfo
 ) -> AsyncIterator[str | dict[int, DeltaThinkingPart]]:
@@ -441,6 +451,7 @@ models: dict[str, object] = {
     "total-only-usage": FunctionModel(stream_function=stream_text),
     "markdown": FunctionModel(stream_function=stream_markdown),
     "slow": FunctionModel(stream_function=stream_slow),
+    "cut-markdown": FunctionModel(stream_function=stream_cut_markdown),
     "failure": FunctionModel(stream_function=stream_failure),
     "reasoning": FunctionModel(stream_function=stream_reasoning),
     "tool": FunctionModel(stream_function=stream_tool),

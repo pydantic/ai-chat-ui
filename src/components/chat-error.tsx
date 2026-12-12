@@ -64,7 +64,7 @@ export function ChatError({
 
       {hasMore && (
         <Collapsible open={detailsOpen} onOpenChange={setDetailsOpen}>
-          <CollapsibleTrigger className="text-muted-foreground hover:text-foreground hover:bg-destructive/5 group flex w-full items-center gap-1.5 border-t px-4 py-2 text-xs transition-colors focus-visible:-outline-offset-2">
+          <CollapsibleTrigger className="text-muted-foreground hover:text-foreground hover:bg-destructive/5 group flex w-full items-center gap-1.5 border-t px-4 py-2 text-xs transition-colors focus-visible:-outline-offset-2 pointer-coarse:min-h-11">
             <ChevronRightIcon className="size-3.5 transition-transform group-data-[state=open]:rotate-90" />
             Details
           </CollapsibleTrigger>
@@ -76,7 +76,7 @@ export function ChatError({
               {/* Focusable because it scrolls past 16rem. */}
               <pre
                 tabIndex={0}
-                className="text-muted-foreground max-h-64 overflow-auto px-4 py-3 pr-11 font-mono text-xs break-words whitespace-pre-wrap focus-visible:-outline-offset-2"
+                className="text-muted-foreground max-h-64 overflow-auto px-4 py-3 pr-11 font-mono text-xs break-words whitespace-pre-wrap focus-visible:-outline-offset-2 pointer-coarse:pr-14"
               >
                 {trimmed}
               </pre>

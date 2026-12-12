@@ -721,7 +721,14 @@ const ChatInner = () => {
                     <SourcesTrigger count={sourceParts.length} className="pointer-coarse:min-h-11" />
                     {sourceParts.map((part, i) => (
                       <SourcesContent key={`${message.id}-source-${i}`}>
-                        <Source href={part.url} title={part.url} />
+                        {/* The vendored link replaces its classes with any it is
+                            given, so its own layout is repeated here with the
+                            touch height. */}
+                        <Source
+                          href={part.url}
+                          title={part.url}
+                          className="flex items-center gap-2 pointer-coarse:min-h-11"
+                        />
                       </SourcesContent>
                     ))}
                   </Sources>

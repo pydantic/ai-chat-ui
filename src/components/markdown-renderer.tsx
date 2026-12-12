@@ -27,8 +27,10 @@ export type MarkdownProps = Omit<ComponentProps<typeof Response>, 'rehypePlugins
  * `streaming`. Streaming mode paints nothing on its first render and fills the
  * blocks in from an effect, inside a transition: right for text arriving token
  * by token, but every stored message then mounts empty and grows a frame later,
- * which shifted a reopened conversation by most of a screen. Only the part
- * that is still arriving opts in.
+ * which shifted a reopened conversation by most of a screen. Static mode also
+ * skips the repair streaming mode applies to markdown cut off mid-token, so it
+ * is only for text the stream marked finished: a part still arriving, or one a
+ * stopped run left short of `done`, keeps streaming mode.
  */
 export function MarkdownRenderer({ mode = 'static', ...props }: MarkdownProps) {
   return <Response {...props} mode={mode} rehypePlugins={rehypePlugins} />
