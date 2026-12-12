@@ -209,6 +209,13 @@
     outline-offset: 2px;
   }
 
+  /* Focus scrolls a control just into view, box and no more, so one that lands
+     against the edge of the transcript had the ring drawn round it cut off by
+     that edge. The margin brings the ring into view with it. */
+  :where(a[href], button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-block: 0.5rem;
+  }
+
   input,
   textarea {
     caret-color: var(--primary);
