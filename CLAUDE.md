@@ -98,6 +98,7 @@ The shell is composed as sidebar → `AppHeader` → conversation → `ChatCompo
 
 - **agent/chatbot/server.py**: FastAPI app with Vercel AI adapter, model/tool configuration
 - **agent/chatbot/agent.py**: Pydantic AI agent with documentation search tools
+- **agent/chatbot/usage.py**: `ReportUsage` capability that reports each reply's token usage to the UI
 - **agent/chatbot/db.py**: LanceDB vector store for documentation
 - **agent/chatbot/data.py**: Documentation loading and processing
 
@@ -124,7 +125,12 @@ The UI shows per-reply and per-conversation token counts, read from `UIMessage.m
 { "usage": { "inputTokens": 120, "outputTokens": 30, "totalTokens": 150, "requests": 1, "toolCalls": 0 } }
 ```
 
-`snake_case` keys are accepted too. A backend puts them there by writing `ModelResponse.metadata` before the adapter emits its `message-metadata` chunk — see `UsageEventStream` in `tests/server/server.py` for a working ~20-line implementation. The figures are per-message, not per-run: when the trailing message a run receives is already an assistant message (an approval continuation), the client keeps that message and deep-merges the new metadata into it, so a backend must add its run's usage to what that message already carries rather than assign it. `Agent.to_web()` does not report usage today (it hardcodes `VercelAIAdapter` with no seam), so agents served that way fall back to a locally-derived estimate, which the UI labels with `~`.
+`snake_case` keys are accepted too. pydantic-ai sends none of this by itself: its Vercel AI adapter's message metadata is `{ "pydantic_ai": { "timestamp": ... } }` and nothing else, so a backend has to write `usage` into the final `ModelResponse.metadata`, which the adapter forwards in its `message-metadata` chunk. Two ways:
+
+- With `Agent.to_web()`, put the `ReportUsage` capability (`agent/chatbot/usage.py`) on the agent, as the reference backend does. Its `after_run` hook writes `result.usage`, the whole run with its tool loop, and needs nothing from `to_web()`. `tests/headless/to-web-usage.test.ts` checks it through a real `to_web()` app, which the test server mounts at `/web`.
+- With a custom adapter, write it in the event stream's `handle_run_result`, as `UsageEventStream` in `tests/server/server.py` does.
+
+The figures are per-message, not per-run: when the trailing message a run receives is already an assistant message (an approval continuation), the client keeps that message and deep-merges the new metadata into it, so a backend must add its run's usage to what that message already carries rather than assign it. Both implementations do. pydantic-ai restores a message's metadata onto the first `ModelResponse` built from it, so when the reply ran a tool loop before the approval, the carried usage is not on the response the run continues from. An agent that reports nothing falls back to a locally-derived estimate, which the UI labels with `~`.
 
 **Builtin Tools:**
 

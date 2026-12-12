@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 import asyncio
+import importlib.util
 import json
 from collections.abc import AsyncIterator
+from pathlib import Path
 from typing import Literal
 
 from starlette.applications import Starlette
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
-from starlette.routing import Route
+from starlette.routing import Mount, Route
 
 from pydantic_ai import Agent, ModelRetry
 from pydantic_ai.messages import ModelMessage, RetryPromptPart, ToolReturnPart
@@ -340,6 +342,20 @@ def _tool_return_outcome(messages: list[ModelMessage], tool_name: str) -> str:
     return ""
 
 
+async def stream_lookup_then_approval(
+    messages: list[ModelMessage], info: AgentInfo
+) -> AsyncIterator[str | dict[int, DeltaToolCall]]:
+    """A tool call, then one that needs approval, in the same reply: the assistant
+    message an approval re-sends is then several model responses, not one."""
+    if _has_tool_return_for(messages, "send_email"):
+        yield "The email has been sent successfully."
+        return
+    if _has_tool_return_for(messages, "get_weather"):
+        yield {0: DeltaToolCall(name="send_email", json_args=json.dumps({"to": "alice@example.com", "body": "Sunny"}))}
+        return
+    yield {0: DeltaToolCall(name="get_weather", json_args=json.dumps({"city": "Lisbon"}))}
+
+
 async def stream_approval(
     messages: list[ModelMessage], info: AgentInfo
 ) -> AsyncIterator[str | dict[int, DeltaToolCall]]:
@@ -461,6 +477,7 @@ models: dict[str, object] = {
     "repeated-tool": FunctionModel(stream_function=stream_repeated_tool),
     "error": FunctionModel(stream_function=stream_error),
     "approval": FunctionModel(stream_function=stream_approval),
+    "lookup-then-approval": FunctionModel(stream_function=stream_lookup_then_approval),
     "approval-slow": FunctionModel(stream_function=stream_approval_slow),
     "approval-error": FunctionModel(stream_function=stream_approval_error),
     "repeated-approval": FunctionModel(stream_function=stream_repeated_approval),
@@ -614,8 +631,35 @@ async def options_chat(request: Request) -> Response:
     })
 
 
+# `Agent.to_web()` as the reference backend serves it: pydantic-ai's own chat route
+# and adapter, with nothing in the stream changed, and the backend's `ReportUsage`
+# capability on the agent. Everything above goes through `UsageAdapter`, which is
+# why the usage specs passed while a `to_web()` backend reported nothing;
+# `tests/headless/to-web-usage.test.ts` runs against this one.
+def _load_report_usage():
+    """The reference backend's own capability (`agent/chatbot/usage.py`), loaded by
+    path: the backend is a separate package, and importing `chatbot` would pull in
+    its search index."""
+    path = Path(__file__).resolve().parents[2] / "agent" / "chatbot" / "usage.py"
+    spec = importlib.util.spec_from_file_location("chatbot_usage", path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.ReportUsage
+
+
+web_agent = Agent(output_type=[str, DeferredToolRequests], capabilities=[_load_report_usage()()])
+web_agent.tool_plain(get_weather)
+web_agent.tool_plain(requires_approval=True)(send_email)
+web_app = web_agent.to_web(
+    models={name: models[name] for name in ("tool", "approval", "lookup-then-approval")},
+    allowed_hosts=["127.0.0.1", "localhost"],
+)
+
+
 app = Starlette(routes=[
     Route("/api/chat", options_chat, methods=["OPTIONS"]),
     Route("/api/chat", chat, methods=["POST"]),
     Route("/api/configure", configure, methods=["GET"]),
+    Mount("/web", app=web_app),
 ])

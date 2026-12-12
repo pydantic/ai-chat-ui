@@ -6,6 +6,7 @@ from pydantic_ai.native_tools import CodeExecutionTool, ImageGenerationTool, Web
 
 from chatbot.data import Repo, get_docs_dir, get_markdown, get_table_of_contents
 from chatbot.db import open_populated_table
+from chatbot.usage import ReportUsage
 
 
 agent = pydantic_ai.Agent(
@@ -14,6 +15,8 @@ agent = pydantic_ai.Agent(
         NativeTool(WebSearchTool()),
         NativeTool(CodeExecutionTool()),
         NativeTool(ImageGenerationTool()),
+        # `to_web()` sends the UI no token usage of its own.
+        ReportUsage(),
     ],
 )
 

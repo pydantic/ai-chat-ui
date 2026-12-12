@@ -25,10 +25,11 @@ class SimpleChatState implements ChatState<UIMessage> {
 }
 
 export class TestChat extends AbstractChat<UIMessage> {
-  constructor(port: number) {
+  /** `path` is the chat endpoint on the test server: `/web/api/chat` reaches its `to_web()` app. */
+  constructor(port: number, path = '/api/chat') {
     const state = new SimpleChatState()
     super({
-      transport: new DefaultChatTransport({ api: `http://127.0.0.1:${port}/api/chat` }),
+      transport: new DefaultChatTransport({ api: `http://127.0.0.1:${port}${path}` }),
       state,
     })
   }
