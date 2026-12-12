@@ -41,6 +41,39 @@ test.describe('builtin tools', () => {
     expect(body.builtinTools).toEqual([])
   })
 
+  test.describe('on a touch screen', () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+    test('a swipe that starts on the overflow trigger scrolls the strip instead of opening it', async ({ page }) => {
+      await page.goto('/')
+      await page.getByRole('combobox', { name: 'Model' }).tap()
+      await page.getByRole('option', { name: 'markdown', exact: true }).tap()
+      await expect(page.getByRole('listbox')).toBeHidden()
+
+      // At 390px the run controls overflow their strip, which scrolls sideways.
+      // Radix opens a dropdown on touch-down, so a swipe that landed on this
+      // trigger opened its menu, and the open menu then locked the scroll.
+      const more = page.getByRole('button', { name: '1 more tool', exact: true })
+      const before = await more.boundingBox()
+      if (!before) throw new Error('overflow trigger has no box')
+      const x = before.x + before.width / 2
+      const y = before.y + before.height / 2
+      const cdp = await page.context().newCDPSession(page)
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+      for (let step = 1; step <= 10; step++) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - step * 12, y }] })
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+
+      await expect(page.getByRole('menu')).toBeHidden()
+      await expect.poll(async () => (await more.boundingBox())?.x ?? before.x).toBeLessThan(before.x - 40)
+
+      // A tap still opens it.
+      await more.tap()
+      await expect(page.getByRole('menuitemcheckbox', { name: 'URL context' })).toBeVisible()
+    })
+  })
+
   test('overflow tools carry their on/off state, not just a check icon', async ({ page }) => {
     await page.goto('/')
 

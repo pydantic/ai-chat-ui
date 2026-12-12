@@ -183,6 +183,8 @@ export function AppSidebar() {
                 }}
                 placeholder="Search conversations"
                 aria-label="Search conversations"
+                // 16px on touch, where the vendored input's own is overridden:
+                // iOS Safari zooms into any field smaller than that on focus.
                 className="h-8 pl-8 text-sm pointer-coarse:h-11 pointer-coarse:text-base"
               />
             </div>

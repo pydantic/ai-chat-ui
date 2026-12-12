@@ -66,7 +66,9 @@ export function Part({
           <UserBubble className="has-focus-visible:ring-ring w-full max-w-full has-focus-visible:ring-2 sm:max-w-full">
             <textarea
               aria-label="Edit message"
-              className="min-h-[60px] w-full resize-none bg-transparent text-sm outline-none"
+              // 16px on touch: iOS Safari zooms the page into any field set
+              // smaller than that as soon as it takes focus.
+              className="min-h-[60px] w-full resize-none bg-transparent text-sm outline-none pointer-coarse:text-base"
               value={editText}
               onChange={(e) => {
                 setEditText(e.target.value)

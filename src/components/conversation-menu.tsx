@@ -1,6 +1,7 @@
 import { MoreHorizontalIcon, PencilIcon, PinIcon, PinOffIcon, Trash2Icon } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
+import { useTapToOpenMenu } from '@/hooks/useTapToOpenMenu'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,18 +29,23 @@ interface ConversationMenuProps {
  * reader could not see instead of the conversation.
  */
 export function ConversationMenu({ conversation, title, onRename, onTogglePin, onDelete }: ConversationMenuProps) {
+  // A swipe that starts on the trigger scrolls the conversation list.
+  const menu = useTapToOpenMenu()
+
   return (
-    <DropdownMenu>
+    <DropdownMenu {...menu.menuProps}>
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
           size="icon"
           aria-label={`Conversation options: ${title}`}
           className="text-muted-foreground hover:text-foreground data-[state=open]:bg-accent absolute top-1.5 right-1 size-7 opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 group-data-[state=collapsed]:hidden pointer-coarse:top-1/2 pointer-coarse:size-11 pointer-coarse:-translate-y-1/2 pointer-coarse:opacity-100"
+          onPointerDown={menu.triggerProps.onPointerDown}
           onClick={(event) => {
             // The row is a link; keep the menu from navigating.
             event.preventDefault()
             event.stopPropagation()
+            menu.triggerProps.onClick()
           }}
         >
           <MoreHorizontalIcon className="size-3.5" />
