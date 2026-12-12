@@ -111,7 +111,9 @@ export function ChatComposer({
           aria-label="Message"
           autoFocus={true}
         />
-        <PromptInputToolbar className="gap-2">
+        {/* 6px of padding rather than 4px: the controls' focus ring and its
+            gap reach 5px, and the box above clips anything past its edge. */}
+        <PromptInputToolbar className="gap-2 p-1.5">
           <PromptInputTools className="min-w-0 flex-1">
             {/* The run controls scroll sideways on a narrow screen instead of
                 pushing the send button off the edge, and fade at whichever end

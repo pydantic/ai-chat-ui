@@ -94,7 +94,7 @@ export function ToolPart({ part, onApprovalResponse }: ToolPartProps) {
                   },
                 })
               }}
-              className="text-muted-foreground hover:text-foreground hover:bg-accent mr-1.5 flex size-7 shrink-0 items-center justify-center rounded-md opacity-0 transition-opacity group-hover/tool-part:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+              className="text-muted-foreground hover:text-foreground hover:bg-accent mr-1.5 flex size-7 shrink-0 items-center justify-center rounded-md opacity-0 transition-opacity group-hover/tool-part:opacity-100 focus-visible:-outline-offset-2 focus-visible:opacity-100 pointer-coarse:opacity-100"
             >
               <EyeOffIcon className="size-3.5" />
             </button>

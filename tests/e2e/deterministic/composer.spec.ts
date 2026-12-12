@@ -50,9 +50,12 @@ test.describe('composer', () => {
 
     // The reduced path trades movement for a fade. Cutting every animation to
     // nothing also froze the one sign that the agent was still working.
-    const running = await page.evaluate(
-      () => document.getAnimations().filter((animation) => animation.playState === 'running').length,
-    )
+    const running = await page
+      .getByRole('status')
+      .evaluate(
+        (status) =>
+          status.getAnimations({ subtree: true }).filter((animation) => animation.playState === 'running').length,
+      )
     expect(running).toBeGreaterThan(0)
   })
 })

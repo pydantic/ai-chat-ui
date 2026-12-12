@@ -240,7 +240,9 @@
    control, or on a primary button the ring would just read as a wider button.
    Unlayered, so it outranks the utilities that set the fade without editing
    the vendored files. */
-:focus-visible {
+/* The composer's own text box is excluded: its focus shows on the composer box
+   around it, and a gap here would only paint a halo over the divider below. */
+:focus-visible:not([data-slot='textarea']) {
   --tw-ring-color: var(--ring);
   --tw-ring-offset-width: 2px;
   --tw-ring-offset-color: var(--background);
