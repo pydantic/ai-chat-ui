@@ -33,12 +33,15 @@ export function ToolFiltersDialog({ open, onOpenChange }: ToolFiltersDialogProps
             <p className="text-sm text-muted-foreground">No filters yet. Add a tool name or glob below.</p>
           ) : (
             filters.map((filter) => (
-              <div key={filter} className="flex items-center justify-between gap-2 rounded-md border px-3 py-1.5">
+              <div
+                key={filter}
+                className="flex items-center justify-between gap-2 rounded-md border px-3 py-1.5 pointer-coarse:py-0 pointer-coarse:pr-0"
+              >
                 <span className="font-mono text-sm">{filter}</span>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-6"
+                  className="size-6 pointer-coarse:size-11"
                   aria-label={`Remove ${filter}`}
                   onClick={() => {
                     removeFilter(filter)
@@ -59,8 +62,9 @@ export function ToolFiltersDialog({ open, onOpenChange }: ToolFiltersDialogProps
             onChange={(e) => {
               setDraft(e.target.value)
             }}
+            className="pointer-coarse:h-11"
           />
-          <Button type="submit" disabled={draft.trim() === ''}>
+          <Button type="submit" disabled={draft.trim() === ''} className="pointer-coarse:h-11">
             Add
           </Button>
         </form>

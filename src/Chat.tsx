@@ -718,7 +718,7 @@ const ChatInner = () => {
               <AssistantTurn key={message.id} isStreaming={status === 'streaming' && isLast}>
                 {sourceParts.length > 0 && (
                   <Sources className="mb-0">
-                    <SourcesTrigger count={sourceParts.length} />
+                    <SourcesTrigger count={sourceParts.length} className="pointer-coarse:min-h-11" />
                     {sourceParts.map((part, i) => (
                       <SourcesContent key={`${message.id}-source-${i}`}>
                         <Source href={part.url} title={part.url} />

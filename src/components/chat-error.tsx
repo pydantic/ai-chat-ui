@@ -50,11 +50,11 @@ export function ChatError({
           </p>
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" onClick={onRetry}>
+            <Button variant="outline" size="sm" onClick={onRetry} className="pointer-coarse:h-11">
               <RefreshCcwIcon className="size-3.5" />
               Retry
             </Button>
-            <Button variant="ghost" size="sm" onClick={onContinue}>
+            <Button variant="ghost" size="sm" onClick={onContinue} className="pointer-coarse:h-11">
               <ArrowRightIcon className="size-3.5" />
               Continue
             </Button>

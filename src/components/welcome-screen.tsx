@@ -58,7 +58,7 @@ export function WelcomeScreen({ onSelect, composer, suggestions = DEFAULT_SUGGES
               onClick={() => {
                 onSelect(suggestion.prompt)
               }}
-              className="text-muted-foreground hover:border-primary/40 hover:bg-accent/50 hover:text-foreground focus-visible:ring-ring flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
+              className="text-muted-foreground hover:border-primary/40 hover:bg-accent/50 hover:text-foreground focus-visible:ring-ring flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none pointer-coarse:min-h-11 pointer-coarse:px-4"
             >
               <suggestion.icon className="text-primary size-3.5" />
               {suggestion.label}

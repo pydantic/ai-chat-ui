@@ -5,7 +5,7 @@ import { useForkSiblings } from '@/hooks/useForkSiblings'
 // Sized like the copy and edit actions beside them. At 18px, with 2px between
 // it and the copy button, "Previous fork" was below the 24px target minimum.
 const ARROW =
-  'text-muted-foreground hover:text-foreground hover:bg-accent focus-visible:ring-ring flex size-7 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-30'
+  'text-muted-foreground hover:text-foreground hover:bg-accent focus-visible:ring-ring flex size-7 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-30 pointer-coarse:size-11'
 
 /**
  * Step between the forks made at one point in a conversation. Renders nothing

@@ -57,7 +57,12 @@ export function ConversationList({
               const title = conversationTitle(conversation)
               return (
                 <SidebarMenuItem key={conversation.id} className="group/row relative">
-                  <SidebarMenuButton asChild isActive={isActive} tooltip={title} className="h-auto py-2 pr-8">
+                  <SidebarMenuButton
+                    asChild
+                    isActive={isActive}
+                    tooltip={title}
+                    className="h-auto py-2 pr-8 pointer-coarse:pr-12"
+                  >
                     <a
                       href={withBasePath(conversation.id)}
                       onClick={onNavigate}

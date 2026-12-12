@@ -67,7 +67,7 @@ export function ToolPartHeader({ toolName, state, input, errorText }: ToolPartHe
 
   return (
     // The card clips its overflow, so the focus outline is drawn inside the row.
-    <CollapsibleTrigger className="hover:bg-muted/40 flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2 text-left transition-colors focus-visible:-outline-offset-2">
+    <CollapsibleTrigger className="hover:bg-muted/40 flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2 text-left transition-colors focus-visible:-outline-offset-2 pointer-coarse:min-h-11">
       {getToolIcon(toolName, 'size-3.5 text-muted-foreground shrink-0')}
       <span className="shrink-0 font-mono text-xs font-medium">{toolName}</span>
       <span className={cn('flex shrink-0 items-center gap-1 text-xs', className)}>

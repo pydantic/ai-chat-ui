@@ -71,6 +71,29 @@ test.describe('hiding a tool from its card', () => {
     await expect(page.getByText('1 tool hidden')).toBeHidden()
   })
 
+  test('the toast shows where keyboard focus is on its Undo', async ({ page }) => {
+    await page.goto('/')
+    await sendMessage(page, 'tool', 'What is the weather?')
+    await showActivity(page)
+
+    const card = toolCard(page, 'get_weather')
+    await card.hover()
+    await card.getByRole('button', { name: 'Hide get_weather cards' }).click()
+    const undo = page.getByRole('button', { name: 'Undo' })
+    await expect(undo).toBeVisible()
+
+    // Sonner's hotkey moves focus to the toasts; Tab then walks into them.
+    await page.keyboard.press('Alt+t')
+    for (let step = 0; step < 5 && !(await undo.evaluate((el) => el === document.activeElement)); step++) {
+      await page.keyboard.press('Tab')
+    }
+    await expect(undo).toBeFocused()
+    // Sonner drew focus as a faint black shadow over `outline: 0`, which a dark
+    // toast swallowed whole.
+    await expect(undo).toHaveCSS('outline-style', 'solid')
+    await expect(undo).toHaveCSS('outline-width', '2px')
+  })
+
   test.describe('on a touch screen', () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 

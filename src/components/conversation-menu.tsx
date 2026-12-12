@@ -35,7 +35,7 @@ export function ConversationMenu({ conversation, title, onRename, onTogglePin, o
           variant="ghost"
           size="icon"
           aria-label={`Conversation options: ${title}`}
-          className="text-muted-foreground hover:text-foreground data-[state=open]:bg-accent absolute top-1.5 right-1 size-7 opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 group-data-[state=collapsed]:hidden pointer-coarse:opacity-100"
+          className="text-muted-foreground hover:text-foreground data-[state=open]:bg-accent absolute top-1.5 right-1 size-7 opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 group-data-[state=collapsed]:hidden pointer-coarse:top-1/2 pointer-coarse:size-11 pointer-coarse:-translate-y-1/2 pointer-coarse:opacity-100"
           onClick={(event) => {
             // The row is a link; keep the menu from navigating.
             event.preventDefault()
@@ -47,6 +47,7 @@ export function ConversationMenu({ conversation, title, onRename, onTogglePin, o
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-44">
         <DropdownMenuItem
+          className="pointer-coarse:min-h-11"
           onSelect={() => {
             onRename(conversation)
           }}
@@ -55,6 +56,7 @@ export function ConversationMenu({ conversation, title, onRename, onTogglePin, o
           Rename
         </DropdownMenuItem>
         <DropdownMenuItem
+          className="pointer-coarse:min-h-11"
           onSelect={() => {
             onTogglePin(conversation)
           }}
@@ -65,6 +67,7 @@ export function ConversationMenu({ conversation, title, onRename, onTogglePin, o
         <DropdownMenuSeparator />
         <DropdownMenuItem
           variant="destructive"
+          className="pointer-coarse:min-h-11"
           onSelect={() => {
             onDelete(conversation)
           }}

@@ -56,7 +56,7 @@ export function ToolToggleBar({ tools, enabled, onToggle }: ToolToggleBarProps) 
               to a screen reader and to voice control, not an unrelated label. */}
           <DropdownMenuTrigger
             aria-label={`${overflow.length} more tool${overflow.length === 1 ? '' : 's'}`}
-            className="text-muted-foreground hover:bg-accent hover:text-foreground data-[state=open]:bg-accent flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 text-sm transition-colors"
+            className="text-muted-foreground hover:bg-accent hover:text-foreground data-[state=open]:bg-accent flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 text-sm transition-colors pointer-coarse:h-11 pointer-coarse:px-3"
           >
             +{overflow.length}
             {overflowEnabled > 0 && <span className="bg-primary size-1.5 rounded-full" />}
@@ -70,6 +70,7 @@ export function ToolToggleBar({ tools, enabled, onToggle }: ToolToggleBarProps) 
             {overflow.map((tool) => (
               <DropdownMenuCheckboxItem
                 key={tool.id}
+                className="pointer-coarse:min-h-11"
                 checked={enabled.includes(tool.id)}
                 onSelect={(event) => {
                   // Keep the menu open so several tools can be flipped at once.

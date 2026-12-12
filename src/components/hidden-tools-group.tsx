@@ -27,7 +27,7 @@ export function HiddenToolsGroup({ toolNames, children }: HiddenToolsGroupProps)
         onClick={() => {
           setExpanded(true)
         }}
-        className="my-2 flex max-w-full min-w-0 items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+        className="my-2 flex max-w-full min-w-0 items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors pointer-coarse:my-0 pointer-coarse:min-h-11"
       >
         <EyeOffIcon className="size-3.5 shrink-0" />
         <span className="shrink-0">{label}</span>
@@ -38,13 +38,13 @@ export function HiddenToolsGroup({ toolNames, children }: HiddenToolsGroupProps)
   }
 
   return (
-    <div data-slot="hidden-tools-group" className="my-2">
+    <div data-slot="hidden-tools-group" className="my-2 pointer-coarse:my-0">
       <button
         type="button"
         onClick={() => {
           setExpanded(false)
         }}
-        className="mb-1 flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+        className="mb-1 flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors pointer-coarse:mb-0 pointer-coarse:min-h-11"
       >
         <EyeIcon className="size-3.5" />
         <span>{label}</span>

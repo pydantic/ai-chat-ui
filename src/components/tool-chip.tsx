@@ -17,7 +17,7 @@ export function ToolChip({ tool, active, onToggle }: { tool: BuiltinTool; active
           aria-label={tool.name}
           onClick={onToggle}
           className={cn(
-            'flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-sm transition-colors',
+            'flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-sm transition-colors pointer-coarse:h-11 pointer-coarse:min-w-11',
             active
               ? 'border-primary/40 bg-primary/10 text-foreground hover:bg-primary/15'
               : 'border-border/70 text-muted-foreground hover:bg-accent hover:text-foreground',

@@ -51,7 +51,7 @@ export function UsageSummary({ messages }: { messages: UIMessage[] }) {
       {/* Named by its own text, so the figure on screen is the name that
           speech input and screen readers get. A separate "Token usage" label
           hid the number from both. */}
-      <PopoverTrigger className="text-muted-foreground hover:text-foreground hover:bg-accent data-[state=open]:bg-accent data-[state=open]:text-foreground flex items-center gap-1.5 rounded-md px-2 py-1 text-xs transition-colors">
+      <PopoverTrigger className="text-muted-foreground hover:text-foreground hover:bg-accent data-[state=open]:bg-accent data-[state=open]:text-foreground flex items-center gap-1.5 rounded-md px-2 py-1 text-xs transition-colors pointer-coarse:min-h-11">
         <GaugeIcon className="size-3.5" />
         <span className="tabular-nums">
           {(isEstimate || isPartial) && '~'}

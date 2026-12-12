@@ -319,6 +319,63 @@
   outline-offset: -2px;
 }
 
+/* Sonner turns the outline off on a toast and on its action, and marks focus
+   with a black shadow at 20–40% that vanishes on a dark toast: tabbing to Undo
+   showed nothing at all. Both get the ring everything else has, from selectors
+   that outweigh sonner's own. */
+[data-sonner-toaster] [data-sonner-toast]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* Under a finger every control is at least 44px square. The app's own controls
+   say so where they are drawn (`pointer-coarse:size-11`, `pointer-coarse:h-11`);
+   these are the ones drawn by code that takes no class from this app. */
+@media (pointer: coarse) {
+  /* Streamdown's copy and download buttons: 22px around a 14px glyph. The code
+     block header drops its vertical padding so it grows to the buttons rather
+     than past them. */
+  :is([data-streamdown='code-block-header'], [data-streamdown='table-wrapper'], [data-streamdown='mermaid-block'])
+    button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  [data-streamdown='code-block-header'] {
+    padding-block: 0;
+    padding-inline-end: 0.25rem;
+  }
+
+  /* The dialog close cross: 16px, drawn by the vendored dialog. Grown about the
+     same centre, so the glyph stays where it was. */
+  [data-slot='dialog-content'] > [data-slot='dialog-close'] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    top: 0.125rem;
+    right: 0.125rem;
+  }
+
+  /* A toast's action (Undo): sonner draws it 24px tall from a stylesheet of its
+     own, so this needs at least that selector's weight to apply. */
+  [data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button] {
+    height: 2.75rem;
+    padding-inline: 0.875rem;
+  }
+}
+
 /* Fades whichever end of a horizontal scroller has more past it, so a strip
    that hides its scrollbar still says it scrolls. `useScrollEdges` sets the
    data attributes. */

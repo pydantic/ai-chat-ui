@@ -162,7 +162,7 @@ export function AppSidebar() {
               <SidebarMenuButton
                 asChild
                 tooltip="New conversation"
-                className="bg-primary/10 text-foreground hover:bg-primary/15 font-medium"
+                className="bg-primary/10 text-foreground hover:bg-primary/15 font-medium pointer-coarse:h-11"
               >
                 <a href={withBasePath('/')} onClick={handleNavigate}>
                   <PlusIcon className="text-primary" />
@@ -183,7 +183,7 @@ export function AppSidebar() {
                 }}
                 placeholder="Search conversations"
                 aria-label="Search conversations"
-                className="h-8 pl-8 text-sm"
+                className="h-8 pl-8 text-sm pointer-coarse:h-11 pointer-coarse:text-base"
               />
             </div>
           )}
@@ -257,13 +257,14 @@ export function AppSidebar() {
             <Button
               ref={cancelRef}
               variant="outline"
+              className="pointer-coarse:h-11"
               onClick={() => {
                 setDeleteDialogOpen(false)
               }}
             >
               Cancel
             </Button>
-            <Button variant="destructive" onClick={handleConfirmDelete}>
+            <Button variant="destructive" onClick={handleConfirmDelete} className="pointer-coarse:h-11">
               Delete
             </Button>
           </DialogFooter>

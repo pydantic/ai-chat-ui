@@ -45,6 +45,7 @@ export function ToolApprovalPrompt({ approval, toolName, state, onApprovalRespon
             <div className="mt-3 flex flex-wrap gap-2">
               <Button
                 size="sm"
+                className="pointer-coarse:h-11 pointer-coarse:px-4"
                 onClick={() => {
                   void onApprovalResponse({ id: approval.id, approved: true })
                 }}
@@ -55,7 +56,7 @@ export function ToolApprovalPrompt({ approval, toolName, state, onApprovalRespon
               <Button
                 size="sm"
                 variant="outline"
-                className="text-destructive hover:text-destructive border-destructive/30 hover:bg-destructive/10"
+                className="text-destructive hover:text-destructive border-destructive/30 hover:bg-destructive/10 pointer-coarse:h-11 pointer-coarse:px-4"
                 onClick={() => {
                   void onApprovalResponse({ id: approval.id, approved: false })
                 }}

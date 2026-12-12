@@ -108,7 +108,7 @@ export function TurnActivity({ calls, hasReasoning, isStreaming, children }: Tur
           // (WCAG 2.5.3) and a screen reader unable to hear what the turn did.
           aria-label={`${open ? 'Hide' : 'Show'} activity: ${label}`}
           className={cn(
-            'text-muted-foreground hover:text-foreground group flex max-w-full items-center gap-1.5 text-sm transition-colors',
+            'text-muted-foreground hover:text-foreground group flex max-w-full items-center gap-1.5 text-sm transition-colors pointer-coarse:min-h-11',
             tone,
           )}
         >

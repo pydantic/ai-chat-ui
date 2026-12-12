@@ -130,7 +130,12 @@ export function ChatComposer({
             >
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <PromptInputButton variant="ghost" aria-label="Hidden tools" onClick={onOpenFilters}>
+                  <PromptInputButton
+                    variant="ghost"
+                    aria-label="Hidden tools"
+                    onClick={onOpenFilters}
+                    className="pointer-coarse:h-11 pointer-coarse:min-w-11"
+                  >
                     <FilterIcon className="size-4" />
                     {hiddenToolCount > 0 && <span className="text-xs tabular-nums">{hiddenToolCount}</span>}
                   </PromptInputButton>
@@ -142,7 +147,7 @@ export function ChatComposer({
 
               {/* Hold the model select's footprint while /api/configure is in
                   flight, so the toolbar does not jump once it lands. */}
-              {isLoadingModels && <Skeleton className="h-8 w-24 rounded-lg" />}
+              {isLoadingModels && <Skeleton className="h-8 w-24 rounded-lg pointer-coarse:h-11" />}
 
               {models.length > 0 && model && (
                 <PromptInputModelSelect onValueChange={onModelChange} value={model}>
@@ -150,12 +155,18 @@ export function ChatComposer({
                       shows, so without a label it was announced as nothing at
                       all. The chevron is the only cue this borderless trigger
                       is a picker, so it keeps full strength. */}
-                  <PromptInputModelSelectTrigger aria-label="Model" className="[&_svg]:opacity-100">
+                  {/* The vendored trigger sets its height from `data-size`,
+                      which outranks a bare height class: the touch size has
+                      to name the same attribute to apply. */}
+                  <PromptInputModelSelectTrigger
+                    aria-label="Model"
+                    className="pointer-coarse:data-[size=default]:h-11 [&_svg]:opacity-100"
+                  >
                     <PromptInputModelSelectValue />
                   </PromptInputModelSelectTrigger>
                   <PromptInputModelSelectContent>
                     {models.map((entry) => (
-                      <PromptInputModelSelectItem key={entry.id} value={entry.id}>
+                      <PromptInputModelSelectItem key={entry.id} value={entry.id} className="pointer-coarse:min-h-11">
                         {entry.name}
                       </PromptInputModelSelectItem>
                     ))}
@@ -173,7 +184,12 @@ export function ChatComposer({
           {isBusy ? (
             <Tooltip>
               <TooltipTrigger asChild>
-                <PromptInputSubmit type="button" aria-label="Stop generating" onClick={onStop} className="shrink-0">
+                <PromptInputSubmit
+                  type="button"
+                  aria-label="Stop generating"
+                  onClick={onStop}
+                  className="shrink-0 pointer-coarse:size-11"
+                >
                   <SquareIcon className="size-4 fill-current" />
                 </PromptInputSubmit>
               </TooltipTrigger>
@@ -188,7 +204,7 @@ export function ChatComposer({
             <PromptInputSubmit
               disabled={!input.trim() || !model || !canSend}
               aria-label="Send message"
-              className="shrink-0"
+              className="shrink-0 pointer-coarse:size-11"
             />
           )}
         </PromptInputToolbar>

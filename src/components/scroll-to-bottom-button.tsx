@@ -24,7 +24,7 @@ export function ScrollToBottomButton({ className }: { className?: string }) {
       variant="outline"
       size="icon"
       aria-label="Scroll to latest message"
-      className={cn('absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full', className)}
+      className={cn('absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full pointer-coarse:size-11', className)}
       onClick={() => {
         void scrollToBottom(reduceMotion ? 'instant' : undefined)
       }}

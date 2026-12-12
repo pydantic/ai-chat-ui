@@ -35,7 +35,7 @@ export function ToolCallGroup({ toolName, states, children }: ToolCallGroupProps
       onClick={() => {
         setOverride(!expanded)
       }}
-      className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+      className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors pointer-coarse:min-h-11"
     >
       {expanded ? <ChevronDownIcon className="size-3.5" /> : <ChevronRightIcon className="size-3.5" />}
       {getToolIcon(toolName, 'size-3.5')}
@@ -48,15 +48,15 @@ export function ToolCallGroup({ toolName, states, children }: ToolCallGroupProps
 
   if (!expanded) {
     return (
-      <div data-slot="tool-call-group" className="my-2">
+      <div data-slot="tool-call-group" className="my-2 pointer-coarse:my-0">
         {toggle}
       </div>
     )
   }
 
   return (
-    <div data-slot="tool-call-group" className="my-2">
-      <div className="mb-1">{toggle}</div>
+    <div data-slot="tool-call-group" className="my-2 pointer-coarse:my-0">
+      <div className="mb-1 pointer-coarse:mb-0">{toggle}</div>
       {children}
     </div>
   )
