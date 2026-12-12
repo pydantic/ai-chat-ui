@@ -28,13 +28,17 @@ export function MessageUsage({ message }: { message: UIMessage }) {
       className="text-muted-foreground flex items-center gap-2 px-2 text-xs tabular-nums"
       title={`${reported.inputTokens.toLocaleString()} input, ${reported.outputTokens.toLocaleString()} output`}
     >
+      {/* The arrows say input and output to the eye; the hidden words say it
+          to a screen reader, which otherwise heard two bare numbers. */}
       <span className="flex items-center gap-0.5">
         <ArrowUpIcon className="size-3" />
         {formatTokens(reported.inputTokens)}
+        <span className="sr-only"> input tokens</span>
       </span>
       <span className="flex items-center gap-0.5">
         <ArrowDownIcon className="size-3" />
         {formatTokens(reported.outputTokens)}
+        <span className="sr-only"> output tokens</span>
       </span>
     </span>
   )

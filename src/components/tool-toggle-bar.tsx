@@ -52,8 +52,10 @@ export function ToolToggleBar({ tools, enabled, onToggle }: ToolToggleBarProps) 
 
       {overflow.length > 0 && (
         <DropdownMenu>
+          {/* Named with the count it shows, so "+2" on screen is "2 more tools"
+              to a screen reader and to voice control, not an unrelated label. */}
           <DropdownMenuTrigger
-            aria-label="More tools"
+            aria-label={`${overflow.length} more tool${overflow.length === 1 ? '' : 's'}`}
             className="text-muted-foreground hover:bg-accent hover:text-foreground data-[state=open]:bg-accent flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 text-sm transition-colors"
           >
             +{overflow.length}

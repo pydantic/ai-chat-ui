@@ -119,10 +119,10 @@ test.describe('turn activity', () => {
       .getByRole('button', { name: /get_weather/ })
       .first()
       .click()
-    await expect(card.getByRole('heading', { name: 'Arguments' })).toBeVisible()
+    await expect(card.getByRole('group', { name: 'Arguments' })).toBeVisible()
 
     await page.getByRole('button', { name: 'Hide activity' }).click()
-    await expect(card.getByRole('heading', { name: 'Arguments' })).toBeHidden()
+    await expect(card.getByRole('group', { name: 'Arguments' })).toBeHidden()
 
     // Reopened, the steps are the ones that were there: the trace still reports
     // the time it measured, and the card the reader expanded is still expanded.
@@ -130,7 +130,7 @@ test.describe('turn activity', () => {
     // "Thinking completed", and every card is closed again.
     await page.getByRole('button', { name: 'Show activity' }).click()
     await expect(page.getByText(/Thought for \d+s/)).toBeVisible()
-    await expect(card.getByRole('heading', { name: 'Arguments' })).toBeVisible()
+    await expect(card.getByRole('group', { name: 'Arguments' })).toBeVisible()
   })
 
   test('counts the work from before an approval as well as after', async ({ page }) => {

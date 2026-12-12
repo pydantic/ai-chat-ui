@@ -22,6 +22,10 @@ interface ConversationMenuProps {
  * Per-row actions for a conversation. They live behind one hover-revealed
  * button so the list stays a list of titles, and every action is reachable by
  * keyboard through a menu rather than a row of icons.
+ *
+ * On a touch screen there is no hover to reveal it, so it stays visible: hidden,
+ * it was still there to tap, and a tap on a row's right end opened a menu the
+ * reader could not see instead of the conversation.
  */
 export function ConversationMenu({ conversation, title, onRename, onTogglePin, onDelete }: ConversationMenuProps) {
   return (
@@ -31,7 +35,7 @@ export function ConversationMenu({ conversation, title, onRename, onTogglePin, o
           variant="ghost"
           size="icon"
           aria-label={`Conversation options: ${title}`}
-          className="text-muted-foreground hover:text-foreground data-[state=open]:bg-accent absolute top-1.5 right-1 size-7 opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 group-data-[state=collapsed]:hidden"
+          className="text-muted-foreground hover:text-foreground data-[state=open]:bg-accent absolute top-1.5 right-1 size-7 opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 group-data-[state=collapsed]:hidden pointer-coarse:opacity-100"
           onClick={(event) => {
             // The row is a link; keep the menu from navigating.
             event.preventDefault()

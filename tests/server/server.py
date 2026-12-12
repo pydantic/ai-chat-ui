@@ -257,6 +257,10 @@ async def stream_interleaved(
         yield "Checked the weather. Now the sums:"
         yield {0: DeltaToolCall(name="calculate", json_args=json.dumps({"expression": "6 * 7"}))}
     else:
+        # The same gap as the round above, for the same reason: without it the
+        # answer's first words can land in the same render as the second round's
+        # call, so that block is never live and has no duration to report.
+        await asyncio.sleep(0.6)
         for chunk in ["Both", " rounds", " are", " done."]:
             yield chunk
             await asyncio.sleep(0.6)

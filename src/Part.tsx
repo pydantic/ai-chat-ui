@@ -59,8 +59,11 @@ export function Part({
     if (message.role === 'user' && isEditing) {
       return (
         <div className="py-3">
-          <UserBubble className="w-full max-w-full sm:max-w-full">
+          {/* The bubble carries the focus ring, so the field reads as one box
+              being edited rather than a bare textarea inside a bubble. */}
+          <UserBubble className="has-focus-visible:ring-ring w-full max-w-full has-focus-visible:ring-2 sm:max-w-full">
             <textarea
+              aria-label="Edit message"
               className="min-h-[60px] w-full resize-none bg-transparent text-sm outline-none"
               value={editText}
               onChange={(e) => {

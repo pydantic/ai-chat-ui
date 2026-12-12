@@ -72,7 +72,7 @@ export function TurnActivity({ calls, hasReasoning, isStreaming, children }: Tur
   if (needsApproval) {
     label = 'Waiting for your approval'
     Icon = ShieldAlertIcon
-    tone = 'text-amber-600 dark:text-amber-500'
+    tone = 'text-warning'
   } else if (isStreaming) {
     label = running ? `Running ${running}` : hasReasoning ? 'Thinking' : 'Working'
     Icon = LoaderIcon

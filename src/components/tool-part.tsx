@@ -6,19 +6,23 @@ import { ToolSection } from '@/components/tool-section'
 import { RunCodeInput } from '@/components/run-code-input'
 import { isRunCodeOutput, RunCodeOutput } from '@/components/run-code-output'
 import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useToolFilters } from '@/contexts/tool-filters'
 import { cn } from '@/lib/utils'
 import type { ChatAddToolApproveResponseFunction, DynamicToolUIPart, ToolUIPart } from 'ai'
 import { EyeOffIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { toast } from 'sonner'
 
-// The card's left edge carries the state, so a run of cards can be scanned for
-// the one that needs attention without reading a word.
+// The card's whole border carries the state, so a run of cards can be scanned
+// for the one that needs attention without reading a word. The whole border,
+// not a bar down the left edge: on a rounded card a one-sided stripe reads as
+// decoration, and the header already names the state in words.
 const ACCENT: Partial<Record<(ToolUIPart | DynamicToolUIPart)['state'], string>> = {
-  'input-available': 'border-l-primary/60',
-  'approval-requested': 'border-l-amber-500',
-  'output-error': 'border-l-destructive/60',
-  'output-denied': 'border-l-destructive/60',
+  'input-available': 'border-primary/40',
+  'approval-requested': 'border-warning/60',
+  'output-error': 'border-destructive/40',
+  'output-denied': 'border-destructive/40',
 }
 
 interface ToolPartProps {
@@ -29,7 +33,7 @@ interface ToolPartProps {
 export function ToolPart({ part, onApprovalResponse }: ToolPartProps) {
   const approval = 'approval' in part ? part.approval : undefined
   const [open, setOpen] = useState(() => part.state === 'approval-requested' || Boolean(approval))
-  const { addFilter } = useToolFilters()
+  const { addFilter, removeFilter } = useToolFilters()
 
   // Auto-open the card whenever an approval is requested — `defaultOpen` only
   // runs at mount, but the transition into `approval-requested` happens after
@@ -60,27 +64,44 @@ export function ToolPart({ part, onApprovalResponse }: ToolPartProps) {
       open={open}
       onOpenChange={setOpen}
       className={cn(
-        'not-prose group/tool-part bg-card relative w-full overflow-hidden rounded-xl border border-l-2',
-        ACCENT[part.state] ?? 'border-l-transparent',
+        'not-prose group/tool-part bg-card relative w-full overflow-hidden rounded-xl border',
+        ACCENT[part.state],
       )}
     >
-      <ToolPartHeader toolName={toolName} state={part.state} input={part.input} errorText={part.errorText} />
-
-      {/* After the header in the DOM, though it sits at the card's right edge:
-          ahead of it, Tab reached "Hide this tool" before the control that
-          expands the card, so the first key a keyboard user pressed on a tool
-          card made it disappear. */}
-      <button
-        type="button"
-        aria-label="Hide this tool"
-        title={`Hide ${toolName} tool cards`}
-        onClick={() => {
-          addFilter(toolName)
-        }}
-        className="text-muted-foreground hover:text-foreground absolute top-1.5 right-1.5 z-10 rounded p-1 opacity-0 transition-opacity group-hover/tool-part:opacity-100 focus-visible:opacity-100"
-      >
-        <EyeOffIcon className="size-3.5" />
-      </button>
+      {/* The hide control sits beside the header, not over it. Laid over the
+          row's right end at 22px, it caught taps aimed at the chevron on a
+          phone, where it is invisible until hovered: the card vanished and
+          the tool was filtered out of every conversation. After the header in
+          tab order, so the first key pressed on a card opens it rather than
+          hiding it. */}
+      <div className="flex items-center">
+        <ToolPartHeader toolName={toolName} state={part.state} input={part.input} errorText={part.errorText} />
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              aria-label={`Hide ${toolName} cards`}
+              onClick={() => {
+                addFilter(toolName)
+                // Hiding applies to every conversation, so it is one tap to take
+                // back rather than a trip to the filters dialog.
+                toast(`${toolName} cards hidden`, {
+                  action: {
+                    label: 'Undo',
+                    onClick: () => {
+                      removeFilter(toolName)
+                    },
+                  },
+                })
+              }}
+              className="text-muted-foreground hover:text-foreground hover:bg-accent mr-1.5 flex size-7 shrink-0 items-center justify-center rounded-md opacity-0 transition-opacity group-hover/tool-part:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+            >
+              <EyeOffIcon className="size-3.5" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent>Hide {toolName} cards everywhere</TooltipContent>
+        </Tooltip>
+      </div>
 
       <CollapsibleContent>
         {open && (

@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import Chat from './Chat.tsx'
 import { AppHeader } from './components/app-header.tsx'
 import { AppSidebar } from './components/app-sidebar.tsx'
+import { AppToaster } from './components/app-toaster.tsx'
 import { ThemeProvider } from './components/theme-provider.tsx'
 import { SidebarInset, SidebarProvider } from './components/ui/sidebar.tsx'
-import { Toaster } from './components/ui/sonner.tsx'
 import { TooltipProvider } from './components/ui/tooltip.tsx'
 import { migrateFromLocalStorage } from './lib/chat-db.ts'
 
@@ -41,8 +41,8 @@ export default function App() {
             </TooltipProvider>
           </SidebarInset>
         </SidebarProvider>
+        <AppToaster />
       </ThemeProvider>
-      <Toaster richColors />
     </QueryClientProvider>
   )
 }

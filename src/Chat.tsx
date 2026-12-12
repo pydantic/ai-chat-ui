@@ -1,8 +1,9 @@
-import { Conversation, ConversationContent, ConversationScrollButton } from '@/components/ai-elements/conversation'
+import { Conversation, ConversationContent } from '@/components/ai-elements/conversation'
 import { Source, Sources, SourcesContent, SourcesTrigger } from '@/components/ai-elements/sources'
 import { AssistantTurn } from '@/components/assistant-turn'
 import { ChatComposer } from '@/components/chat-composer'
 import { ChatError } from '@/components/chat-error'
+import { ScrollToBottomButton } from '@/components/scroll-to-bottom-button'
 import { ConfigErrorBanner } from '@/components/config-error-banner'
 import { ConversationLoadError } from '@/components/conversation-load-error'
 import { EditMessageDialog } from '@/components/edit-message-dialog'
@@ -22,7 +23,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type
 import { toast } from 'sonner'
 
 import { useQuery } from '@tanstack/react-query'
-import { useThrottle } from '@uidotdev/usehooks'
+import { useMediaQuery, useThrottle } from '@uidotdev/usehooks'
 import { nanoid } from 'nanoid'
 import { useConversationIdFromUrl } from './hooks/useConversationIdFromUrl'
 import { Part } from './Part'
@@ -46,6 +47,11 @@ import { stripBasePath, withBasePath } from '@/lib/base-path'
 
 const ChatInner = () => {
   const { isFiltered, filters } = useToolFilters()
+  // Following a streaming reply down the page is the one motion here that is
+  // not a CSS animation, so the reduced-motion rule in index.css cannot reach
+  // it: under that preference the transcript jumps to the newest line instead
+  // of gliding there.
+  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const [filtersDialogOpen, setFiltersDialogOpen] = useState(false)
   const [input, setInput] = useState('')
   const [model, setModel] = useState('')
@@ -673,7 +679,12 @@ const ChatInner = () => {
 
   return (
     <>
-      <Conversation className="h-full" aria-label="Conversation">
+      <Conversation
+        className="h-full"
+        aria-label="Conversation"
+        initial={reduceMotion ? 'instant' : 'smooth'}
+        resize={reduceMotion ? 'instant' : 'smooth'}
+      >
         <ConversationContent className="mx-auto flex w-full max-w-3xl flex-col px-4 pt-2 pb-6">
           {messages.map((message, messageIndex) => {
             if (message.role !== 'assistant') {
@@ -723,7 +734,7 @@ const ChatInner = () => {
             </div>
           )}
         </ConversationContent>
-        <ConversationScrollButton className="bg-background shadow-md" />
+        <ScrollToBottomButton className="bg-background shadow-md" />
       </Conversation>
 
       {/* The fade keeps text from colliding with the composer as it scrolls

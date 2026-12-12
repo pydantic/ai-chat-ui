@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 
 import { CopyButton } from '@/components/copy-button'
 import { cn } from '@/lib/utils'
@@ -21,19 +21,27 @@ interface ToolSectionProps {
  * tool payload is take it somewhere else. The action sits in the corner of the
  * content it copies, the way a code block's does, rather than floating above
  * next to the label where it is ambiguous which block it belongs to.
+ *
+ * The band is a labelled group, not a headed section: as an h4 under the page's
+ * h1 every card skipped two outline levels, and a long run filled the heading
+ * list with "Arguments, Result, Arguments…".
  */
 export function ToolSection({ label, copyText, children, className, contentClassName }: ToolSectionProps) {
+  const labelId = useId()
+
   return (
-    <section className={cn('border-t px-3 py-2.5', className)}>
-      <h4 className="text-muted-foreground mb-1.5 text-xs font-medium tracking-wide uppercase">{label}</h4>
+    <div role="group" aria-labelledby={labelId} className={cn('border-t px-3 py-2.5', className)}>
+      <p id={labelId} className="text-muted-foreground mb-1.5 text-xs font-medium tracking-wide uppercase">
+        {label}
+      </p>
       <div className={cn('group/content relative overflow-hidden rounded-md', contentClassName)}>
         {copyText && (
-          <div className="absolute top-1 right-1 z-10 opacity-0 transition-opacity group-hover/content:opacity-100 focus-within:opacity-100">
+          <div className="absolute top-1 right-1 z-10 opacity-0 transition-opacity group-hover/content:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100">
             <CopyButton text={copyText} label={`Copy ${label.toLowerCase()}`} />
           </div>
         )}
         {children}
       </div>
-    </section>
+    </div>
   )
 }

@@ -50,7 +50,7 @@ export function ConversationList({
     <>
       {groups.map((group) => (
         <SidebarGroup key={group.label} className="py-1">
-          <SidebarGroupLabel className="text-muted-foreground/80 text-xs font-medium">{group.label}</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-muted-foreground text-xs font-medium">{group.label}</SidebarGroupLabel>
           <SidebarMenu>
             {group.items.map((conversation) => {
               const isActive = conversation.id === activeId
@@ -70,9 +70,15 @@ export function ConversationList({
                       <ConversationIcon conversation={conversation} />
                       <span className="flex min-w-0 flex-col">
                         <span className="truncate text-sm">{title}</span>
-                        <span className="text-muted-foreground text-xs" title={absoluteTime(conversation.timestamp)}>
+                        {/* The exact time is machine-readable on the element, not
+                            only in the hover title a keyboard never reaches. */}
+                        <time
+                          dateTime={new Date(conversation.timestamp).toISOString()}
+                          className="text-muted-foreground text-xs"
+                          title={absoluteTime(conversation.timestamp)}
+                        >
                           {relativeTime(conversation.timestamp)}
-                        </span>
+                        </time>
                       </span>
                     </a>
                   </SidebarMenuButton>

@@ -28,8 +28,9 @@ interface StatusEntry {
 const STATUS: Record<ToolState, StatusEntry> = {
   'input-streaming': { label: 'Pending', icon: CircleDashedIcon, className: 'text-muted-foreground' },
   'input-available': { label: 'Running', icon: LoaderIcon, className: 'text-primary' },
-  'approval-requested': { label: 'Approval Required', icon: ShieldAlertIcon, className: 'text-amber-500' },
-  'approval-responded': { label: 'Approval Responded', icon: ShieldCheckIcon, className: 'text-blue-500' },
+  'approval-requested': { label: 'Approval required', icon: ShieldAlertIcon, className: 'text-warning' },
+  // Approved or denied: both pass through this state on the way to an outcome.
+  'approval-responded': { label: 'Answered', icon: ShieldCheckIcon, className: 'text-primary' },
   'output-available': { label: 'Completed', icon: CheckCircle2Icon, className: 'text-primary' },
   'output-error': { label: 'Error', icon: XCircleIcon, className: 'text-destructive' },
   'output-denied': { label: 'Denied', icon: ShieldXIcon, className: 'text-destructive' },
@@ -65,7 +66,8 @@ export function ToolPartHeader({ toolName, state, input, errorText }: ToolPartHe
   const summary = errorText ? errorText.replace(/\s+/g, ' ').trim() : argumentSummary
 
   return (
-    <CollapsibleTrigger className="hover:bg-muted/40 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left transition-colors">
+    // The card clips its overflow, so the focus outline is drawn inside the row.
+    <CollapsibleTrigger className="hover:bg-muted/40 flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2 text-left transition-colors focus-visible:-outline-offset-2">
       {getToolIcon(toolName, 'size-3.5 text-muted-foreground shrink-0')}
       <span className="shrink-0 font-mono text-xs font-medium">{toolName}</span>
       <span className={cn('flex shrink-0 items-center gap-1 text-xs', className)}>
@@ -76,18 +78,12 @@ export function ToolPartHeader({ toolName, state, input, errorText }: ToolPartHe
       </span>
       {summary && (
         <span
-          className={cn(
-            'min-w-0 flex-1 truncate text-xs',
-            errorText ? 'text-destructive/80' : 'text-muted-foreground',
-          )}
+          className={cn('min-w-0 flex-1 truncate text-xs', errorText ? 'text-destructive' : 'text-muted-foreground')}
         >
           {summary}
         </span>
       )}
-      {/* The trailing spacer is the slot `ToolPart` overlays its hover-revealed
-          hide button into, reserved up front so nothing shifts on hover. */}
       <ChevronDownIcon className="text-muted-foreground ml-auto size-3.5 shrink-0 transition-transform group-data-[state=open]/tool-part:rotate-180" />
-      <span aria-hidden className="w-4 shrink-0" />
     </CollapsibleTrigger>
   )
 }

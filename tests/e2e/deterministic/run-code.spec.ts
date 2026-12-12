@@ -21,19 +21,19 @@ test.describe('run_code', () => {
     // The card's content is collapsed until the user clicks the header. Opening
     // it reveals RunCodeInput (the "Code" block) and RunCodeOutput (the
     // "Output"/"Result" sections).
-    await card.getByRole('button', { name: /run_code/ }).click()
+    await card.getByRole('button', { name: /^run_code/ }).click()
 
     // RunCodeInput renders the `code` field as a Python CodeBlock. The
     // SyntaxHighlighter splits the source across token spans, so anchor with
     // `.first()`.
-    await expect(card.getByRole('heading', { name: 'Code' })).toBeVisible()
+    await expect(card.getByRole('group', { name: 'Code' })).toBeVisible()
     await expect(card.getByText("print('hello world')").first()).toBeVisible()
 
     // RunCodeOutput renders stdout under "Output" and the JSON result under
     // "Result".
-    await expect(card.getByRole('heading', { name: 'Output' })).toBeVisible()
+    await expect(card.getByRole('group', { name: 'Output' })).toBeVisible()
     await expect(card.getByText('hello world').first()).toBeVisible()
-    await expect(card.getByRole('heading', { name: 'Result' })).toBeVisible()
+    await expect(card.getByRole('group', { name: 'Result' })).toBeVisible()
 
     await expect(page.getByText('The code ran successfully.')).toBeVisible()
   })

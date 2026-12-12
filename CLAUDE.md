@@ -152,6 +152,17 @@ File names are kebab-case (`tool-approval-prompt.tsx`); exported component names
 
 Two normalizations are part of vendoring itself, not local modifications: files are formatted with the repo's Prettier config, and Radix imports use the granular `@radix-ui/react-<name>` package instead of the `radix-ui` umbrella the current shadcn generator emits — the umbrella pins its own copies of internal primitives (react-dismissable-layer, react-focus-scope, react-primitive), which made the single-file offline artifact ship two of each. Apply both when re-vendoring; a diff that consists only of these is not a modification.
 
+Tool payloads are highlighted by `tool-code-block.tsx`, not the vendored `ai-elements/code-block.tsx`: it uses `PrismLight` with only the json and python grammars, and one highlighter whose token colours are the `--code-*` variables in `index.css`.
+
+### Colour, focus and motion
+
+Every text and icon colour pair clears WCAG AA in both themes; `src/index.css` says why each token sits where it does.
+
+- Use the semantic tokens: `primary`, `destructive`, `warning` (pending approval), `muted-foreground`. Not raw palette colours (`amber-500`, `blue-500`), and not opacity modifiers on text or icon colours (`text-muted-foreground/70`): a fade makes contrast depend on whatever sits behind it.
+- Focus is drawn once, in `index.css`: a 2px `--ring` outline for controls without their own focus style, and an opaque ring with a 2px gap for the ring-based primitives. Do not add faded rings (`ring-ring/50`) or `outline-none` without a replacement. Inside a box that clips its overflow, inset the outline with `focus-visible:-outline-offset-2`.
+- Controls revealed on hover also need `pointer-coarse:opacity-100`: touch has no hover, and an invisible control still takes taps.
+- Reduced motion is handled in `index.css`: entrances keep their fade and lose their travel, and live indicators fade instead of spinning or bouncing. New animations should follow the same split rather than switch off entirely.
+
 ## Configuration
 
 - **TypeScript paths**: `@/*` maps to `./src/*`

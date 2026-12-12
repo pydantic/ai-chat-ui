@@ -41,7 +41,7 @@ export function ToolCallGroup({ toolName, states, children }: ToolCallGroupProps
       {getToolIcon(toolName, 'size-3.5')}
       <span className="font-medium">{toolName}</span>
       <span className="tabular-nums">x{count}</span>
-      <span className="text-muted-foreground/70">{progress}</span>
+      <span>{progress}</span>
       <span className="underline underline-offset-2">{expanded ? 'collapse' : 'show'}</span>
     </button>
   )

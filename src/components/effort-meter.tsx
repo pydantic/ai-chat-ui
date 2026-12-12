@@ -73,7 +73,7 @@ export function EffortMeter({ value, onValueChange }: EffortMeterProps) {
         <span className="hidden sm:inline">{EFFORT_LABELS[value]}</span>
       </PopoverTrigger>
 
-      <PopoverContent align="start" className="w-64 p-1.5">
+      <PopoverContent align="start" aria-label="Thinking effort" className="w-64 p-1.5">
         <p className="text-muted-foreground px-2 py-1.5 text-xs font-medium">Thinking effort</p>
         <div role="radiogroup" aria-label="Thinking effort" onKeyDown={onKeyDown}>
           {THINKING_EFFORT_LEVELS.map((option, index) => {

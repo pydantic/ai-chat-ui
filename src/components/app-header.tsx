@@ -68,7 +68,9 @@ export function AppHeader() {
   }, [])
 
   return (
-    <header className="bg-background/80 sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b px-3 backdrop-blur-md">
+    // Solid: nothing scrolls beneath the bar (the conversation is its own
+    // scroller below it), so a translucent blur only cost compositing.
+    <header className="bg-background sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b px-3">
       <Tooltip>
         <TooltipTrigger asChild>
           <SidebarTrigger className="text-muted-foreground hover:text-foreground -ml-1" />

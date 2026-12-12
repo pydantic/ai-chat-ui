@@ -148,74 +148,78 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="gap-3">
-        <div className="flex h-8 items-center gap-2 px-1">
-          <img src={logoSvg} alt="" className="size-5 shrink-0" />
-          <span className="truncate text-sm font-semibold group-data-[state=collapsed]:hidden">Pydantic AI</span>
-        </div>
-
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              tooltip="New conversation"
-              className="bg-primary/10 text-foreground hover:bg-primary/15 font-medium"
-            >
-              <a href={withBasePath('/')} onClick={handleNavigate}>
-                <PlusIcon className="text-primary" />
-                <span>New conversation</span>
-              </a>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-
-        {showSearch && (
-          <div className="relative group-data-[state=collapsed]:hidden">
-            <SearchIcon className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2" />
-            <Input
-              type="search"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value)
-              }}
-              placeholder="Search conversations"
-              aria-label="Search conversations"
-              className="h-8 pl-8 text-sm"
-            />
+      {/* A landmark, so the conversation list is one keystroke away for screen
+          reader users instead of a run of unlabelled links ahead of the chat. */}
+      <nav aria-label="Conversations" className="flex min-h-0 flex-1 flex-col">
+        <SidebarHeader className="gap-3">
+          <div className="flex h-8 items-center gap-2 px-1">
+            <img src={logoSvg} alt="" className="size-5 shrink-0" />
+            <span className="truncate text-sm font-semibold group-data-[state=collapsed]:hidden">Pydantic AI</span>
           </div>
-        )}
-      </SidebarHeader>
 
-      <SidebarContent className="custom-scrollbar">
-        {filtered.length === 0 ? (
-          <SidebarGroup>
-            {failed ? (
-              <ConversationListError onRetry={retryConversations} />
-            ) : (
-              <p className="text-muted-foreground px-2 py-6 text-center text-xs group-data-[state=collapsed]:hidden">
-                {conversations.length === 0 ? 'No conversations yet.' : 'No conversations match your search.'}
-              </p>
-            )}
-          </SidebarGroup>
-        ) : (
-          <ConversationList
-            conversations={filtered}
-            activeId={conversationId}
-            onNavigate={handleNavigate}
-            onRename={setConversationToRename}
-            onTogglePin={handleTogglePin}
-            onDelete={handleDeleteClick}
-          />
-        )}
-      </SidebarContent>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                tooltip="New conversation"
+                className="bg-primary/10 text-foreground hover:bg-primary/15 font-medium"
+              >
+                <a href={withBasePath('/')} onClick={handleNavigate}>
+                  <PlusIcon className="text-primary" />
+                  <span>New conversation</span>
+                </a>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
 
-      <SidebarFooter>
-        {/* The theme toggle lives in the header; a second one here gave the app
-            two controls with the same accessible name. */}
-        <p className="text-muted-foreground px-2 text-xs group-data-[state=collapsed]:hidden">
-          Chats are stored in this browser
-        </p>
-      </SidebarFooter>
+          {showSearch && (
+            <div className="relative group-data-[state=collapsed]:hidden">
+              <SearchIcon className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2" />
+              <Input
+                type="search"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value)
+                }}
+                placeholder="Search conversations"
+                aria-label="Search conversations"
+                className="h-8 pl-8 text-sm"
+              />
+            </div>
+          )}
+        </SidebarHeader>
+
+        <SidebarContent className="custom-scrollbar">
+          {filtered.length === 0 ? (
+            <SidebarGroup>
+              {failed ? (
+                <ConversationListError onRetry={retryConversations} />
+              ) : (
+                <p className="text-muted-foreground px-2 py-6 text-center text-xs group-data-[state=collapsed]:hidden">
+                  {conversations.length === 0 ? 'No conversations yet.' : 'No conversations match your search.'}
+                </p>
+              )}
+            </SidebarGroup>
+          ) : (
+            <ConversationList
+              conversations={filtered}
+              activeId={conversationId}
+              onNavigate={handleNavigate}
+              onRename={setConversationToRename}
+              onTogglePin={handleTogglePin}
+              onDelete={handleDeleteClick}
+            />
+          )}
+        </SidebarContent>
+
+        <SidebarFooter>
+          {/* The theme toggle lives in the header; a second one here gave the app
+              two controls with the same accessible name. */}
+          <p className="text-muted-foreground px-2 text-xs group-data-[state=collapsed]:hidden">
+            Chats are stored in this browser
+          </p>
+        </SidebarFooter>
+      </nav>
 
       {conversationToRename && (
         <RenameConversationDialog

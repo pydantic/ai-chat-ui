@@ -54,6 +54,7 @@ export function ToolFiltersDialog({ open, onOpenChange }: ToolFiltersDialogProps
         <form className="flex items-center gap-2" onSubmit={submit}>
           <Input
             value={draft}
+            aria-label="Tool name or glob"
             placeholder="Tool name or glob (e.g. set_*)"
             onChange={(e) => {
               setDraft(e.target.value)

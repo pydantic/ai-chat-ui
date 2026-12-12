@@ -51,3 +51,47 @@ test.describe('tool filters', () => {
     await expect(summary).not.toContainText('get_weather')
   })
 })
+
+test.describe('hiding a tool from its card', () => {
+  test('can be undone from the toast it raises', async ({ page }) => {
+    await page.goto('/')
+    await sendMessage(page, 'tool', 'What is the weather?')
+    await showActivity(page)
+
+    const card = toolCard(page, 'get_weather')
+    await card.hover()
+    await card.getByRole('button', { name: 'Hide get_weather cards' }).click()
+    await expect(card).toBeHidden()
+    await expect(page.getByText('1 tool hidden')).toBeVisible()
+
+    // Hiding reaches every conversation, so taking it back is one click rather
+    // than a trip to the filters dialog.
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await expect(card).toBeVisible()
+    await expect(page.getByText('1 tool hidden')).toBeHidden()
+  })
+
+  test.describe('on a touch screen', () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+    test('a tap at the end of the row opens the card instead of hiding the tool', async ({ page }) => {
+      await page.goto('/')
+      await sendMessage(page, 'tool', 'What is the weather?')
+      await showActivity(page)
+
+      const card = toolCard(page, 'get_weather')
+      // There is no hover to reveal the control on a phone, so it is shown.
+      await expect(card.getByRole('button', { name: 'Hide get_weather cards' })).toHaveCSS('opacity', '1')
+
+      // The chevron's spot. The hide control used to lie on top of it, invisible
+      // and 22px wide, so this tap filtered the tool out of every conversation.
+      const header = card.getByRole('button', { name: /^get_weather/ })
+      const box = await header.boundingBox()
+      if (!box) throw new Error('tool card header has no box')
+      await page.touchscreen.tap(box.x + box.width - 10, box.y + box.height / 2)
+
+      await expect(card.getByRole('group', { name: 'Arguments' })).toBeVisible()
+      await expect(page.getByText('1 tool hidden')).toBeHidden()
+    })
+  })
+})

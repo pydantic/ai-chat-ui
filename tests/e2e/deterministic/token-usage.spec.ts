@@ -10,7 +10,7 @@ test.describe('token usage', () => {
     await sendMessage(page, 'text', 'Count my tokens')
     await expect(page.getByText('Hello from the test server')).toBeVisible()
 
-    const summary = page.getByRole('button', { name: 'Token usage' })
+    const summary = page.getByRole('button', { name: /tokens used/ })
     await expect(summary).toContainText('tokens')
     // Reported numbers are exact, so they carry no approximation marker.
     await expect(summary).not.toContainText('~')
@@ -24,7 +24,7 @@ test.describe('token usage', () => {
 
   test('accumulates across turns', async ({ page }) => {
     await page.goto('/')
-    const summary = page.getByRole('button', { name: 'Token usage' })
+    const summary = page.getByRole('button', { name: /tokens used/ })
     const total = async () => {
       // Read the exact figure from the breakdown; the chip itself is rounded.
       await summary.click()
@@ -73,7 +73,7 @@ test.describe('token usage', () => {
 
     // The popover presents its rows as what the agent reported, so a split it
     // never sent must be absent rather than zero.
-    await page.getByRole('button', { name: 'Token usage' }).click()
+    await page.getByRole('button', { name: /tokens used/ }).click()
     await expect(page.getByText('Reported by the agent.')).toBeVisible()
     await expect(page.getByLabel('Total tokens')).not.toHaveText('0')
     await expect(page.getByLabel('Input tokens')).toHaveCount(0)

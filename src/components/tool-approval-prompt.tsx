@@ -32,9 +32,9 @@ const RESOLVED_STATES: ToolUIPart['state'][] = [
 export function ToolApprovalPrompt({ approval, toolName, state, onApprovalResponse }: ToolApprovalPromptProps) {
   if (state === 'approval-requested') {
     return (
-      <div className="border-t border-amber-500/25 bg-amber-500/5 px-3 py-3">
+      <div className="border-warning/30 bg-warning/5 border-t px-3 py-3">
         <div className="flex gap-2.5">
-          <ShieldAlertIcon className="mt-0.5 size-4 shrink-0 text-amber-500" />
+          <ShieldAlertIcon className="text-warning mt-0.5 size-4 shrink-0" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium">This tool requires your approval to run</p>
             <p className="text-muted-foreground mt-0.5 text-sm">

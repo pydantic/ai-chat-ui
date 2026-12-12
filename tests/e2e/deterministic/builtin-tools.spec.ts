@@ -52,7 +52,8 @@ test.describe('builtin tools', () => {
       .click()
     await page.getByRole('option', { name: 'markdown', exact: true }).click()
 
-    await page.getByRole('button', { name: 'More tools' }).click()
+    // Named by the count it shows ("+1" reads "1 more tool").
+    await page.getByRole('button', { name: '1 more tool', exact: true }).click()
 
     // These rows were plain menu items whose state lived in an unlabelled check
     // icon, so a screen reader read an enabled tool exactly like a disabled one.

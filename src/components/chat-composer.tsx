@@ -19,6 +19,7 @@ import { EffortMeter } from '@/components/effort-meter'
 import { ToolToggleBar } from '@/components/tool-toggle-bar'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useScrollEdges } from '@/hooks/useScrollEdges'
 import type { ThinkingEffort } from '@/lib/generated/thinking-effort.gen'
 import type { BuiltinTool, ModelConfig } from '@/types'
 
@@ -79,6 +80,7 @@ export function ChatComposer({
   canSend = true,
 }: ChatComposerProps) {
   const isBusy = status === 'submitted' || status === 'streaming'
+  const [toolsRef, edges] = useScrollEdges<HTMLDivElement>()
 
   return (
     // `px-4` matches `ConversationContent`, so the composer's border sits on the
@@ -86,7 +88,15 @@ export function ChatComposer({
     // composer was 16px wider on each side — a visible step between the box you
     // type into and the column it lands in.
     <div className="mx-auto w-full max-w-3xl px-4">
-      <PromptInput onSubmit={onSubmit} className="ring-primary/25 rounded-2xl shadow-sm">
+      {/* Focus on the message field reads as the border turning the ring colour
+          plus a 1px ring: 2px in all, opaque. The faded halo it replaces
+          measured 1.2:1, on the one field that holds focus almost all the time.
+          Only the field lights the box: a focused toolbar control draws its own
+          ring, and lighting both read as two rings at once. */}
+      <PromptInput
+        onSubmit={onSubmit}
+        className="ring-ring rounded-2xl shadow-sm transition-[border-color,box-shadow] duration-150 has-focus-visible:ring-0 has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-1"
+      >
         <PromptInputTextarea
           // The vendored Textarea floors at min-h-16, which left a band of dead
           // space under a one-line draft; grow from a single line instead.
@@ -96,44 +106,63 @@ export function ChatComposer({
             onInputChange(e.target.value)
           }}
           value={input}
+          // The placeholder is a prompt, not a name: it disappears with the
+          // first keystroke.
+          aria-label="Message"
           autoFocus={true}
         />
         <PromptInputToolbar className="gap-2">
-          {/* The run controls scroll sideways on a narrow screen instead of
-              pushing the send button off the edge. */}
-          <PromptInputTools className="no-scrollbar min-w-0 flex-1 overflow-x-auto [&>*]:shrink-0">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <PromptInputButton variant="ghost" aria-label="Hidden tools" onClick={onOpenFilters}>
-                  <FilterIcon className="size-4" />
-                  {hiddenToolCount > 0 && <span className="text-xs tabular-nums">{hiddenToolCount}</span>}
-                </PromptInputButton>
-              </TooltipTrigger>
-              <TooltipContent>Hidden tools</TooltipContent>
-            </Tooltip>
+          <PromptInputTools className="min-w-0 flex-1">
+            {/* The run controls scroll sideways on a narrow screen instead of
+                pushing the send button off the edge, and fade at whichever end
+                hides more: with the scrollbar hidden, the model picker and
+                effort sat off-screen on a phone with nothing to say so. The
+                scroller clips on both axes, so it carries padding (cancelled by
+                the negative margin) for its children's focus rings to draw
+                into. */}
+            <div
+              ref={toolsRef}
+              data-overflow-start={edges.start || undefined}
+              data-overflow-end={edges.end || undefined}
+              className="edge-fade-x no-scrollbar -m-1.5 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto p-1.5 [&>*]:shrink-0"
+            >
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <PromptInputButton variant="ghost" aria-label="Hidden tools" onClick={onOpenFilters}>
+                    <FilterIcon className="size-4" />
+                    {hiddenToolCount > 0 && <span className="text-xs tabular-nums">{hiddenToolCount}</span>}
+                  </PromptInputButton>
+                </TooltipTrigger>
+                <TooltipContent>Hidden tools</TooltipContent>
+              </Tooltip>
 
-            <ToolToggleBar tools={availableTools} enabled={enabledTools} onToggle={onToggleTool} />
+              <ToolToggleBar tools={availableTools} enabled={enabledTools} onToggle={onToggleTool} />
 
-            {/* Hold the model select's footprint while /api/configure is in
-                flight, so the toolbar does not jump once it lands. */}
-            {isLoadingModels && <Skeleton className="h-8 w-24 rounded-lg" />}
+              {/* Hold the model select's footprint while /api/configure is in
+                  flight, so the toolbar does not jump once it lands. */}
+              {isLoadingModels && <Skeleton className="h-8 w-24 rounded-lg" />}
 
-            {models.length > 0 && model && (
-              <PromptInputModelSelect onValueChange={onModelChange} value={model}>
-                <PromptInputModelSelectTrigger>
-                  <PromptInputModelSelectValue />
-                </PromptInputModelSelectTrigger>
-                <PromptInputModelSelectContent>
-                  {models.map((entry) => (
-                    <PromptInputModelSelectItem key={entry.id} value={entry.id}>
-                      {entry.name}
-                    </PromptInputModelSelectItem>
-                  ))}
-                </PromptInputModelSelectContent>
-              </PromptInputModelSelect>
-            )}
+              {models.length > 0 && model && (
+                <PromptInputModelSelect onValueChange={onModelChange} value={model}>
+                  {/* A combobox does not take its name from the value it
+                      shows, so without a label it was announced as nothing at
+                      all. The chevron is the only cue this borderless trigger
+                      is a picker, so it keeps full strength. */}
+                  <PromptInputModelSelectTrigger aria-label="Model" className="[&_svg]:opacity-100">
+                    <PromptInputModelSelectValue />
+                  </PromptInputModelSelectTrigger>
+                  <PromptInputModelSelectContent>
+                    {models.map((entry) => (
+                      <PromptInputModelSelectItem key={entry.id} value={entry.id}>
+                        {entry.name}
+                      </PromptInputModelSelectItem>
+                    ))}
+                  </PromptInputModelSelectContent>
+                </PromptInputModelSelect>
+              )}
 
-            <EffortMeter value={effort} onValueChange={onEffortChange} />
+              <EffortMeter value={effort} onValueChange={onEffortChange} />
+            </div>
           </PromptInputTools>
 
           {/* While a run is in flight the submit button is disabled (there is no
